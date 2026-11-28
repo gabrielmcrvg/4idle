@@ -1,0 +1,716 @@
+{
+  "name": "corollahub-icons",
+  "style": "corolla-line",
+  "framework": "svg",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "grid",
+      "label": "Grid",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "GridIcon"
+    },
+    {
+      "name": "columns",
+      "label": "Columns",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "ColumnsIcon"
+    },
+    {
+      "name": "rows",
+      "label": "Rows",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "RowsIcon"
+    },
+    {
+      "name": "expand",
+      "label": "Expand",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "ExpandIcon"
+    },
+    {
+      "name": "restore",
+      "label": "Restore",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "RestoreIcon"
+    },
+    {
+      "name": "detach",
+      "label": "Detach",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "DetachIcon"
+    },
+    {
+      "name": "attach",
+      "label": "Attach",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "AttachIcon"
+    },
+    {
+      "name": "swap",
+      "label": "Swap",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "SwapIcon"
+    },
+    {
+      "name": "grip",
+      "label": "Grip",
+      "group": "layout",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "GripIcon"
+    },
+    {
+      "name": "plus",
+      "label": "Plus",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "PlusIcon"
+    },
+    {
+      "name": "minus",
+      "label": "Minus",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "MinusIcon"
+    },
+    {
+      "name": "close",
+      "label": "Close",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "hub",
+        "pokedex",
+        "whatsapp"
+      ],
+      "component": "CloseIcon"
+    },
+    {
+      "name": "check",
+      "label": "Check",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "extensions",
+        "pokedex"
+      ],
+      "component": "CheckIcon"
+    },
+    {
+      "name": "back",
+      "label": "Back",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "BackIcon"
+    },
+    {
+      "name": "reload",
+      "label": "Reload",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "extensions",
+        "hub",
+        "whatsapp"
+      ],
+      "component": "ReloadIcon"
+    },
+    {
+      "name": "reset",
+      "label": "Reset",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "ResetIcon"
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "extensions",
+        "pokedex"
+      ],
+      "component": "SearchIcon"
+    },
+    {
+      "name": "zoom-in",
+      "label": "Zoom in",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "ZoomInIcon"
+    },
+    {
+      "name": "zoom-out",
+      "label": "Zoom out",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "ZoomOutIcon"
+    },
+    {
+      "name": "copy",
+      "label": "Copy",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "CopyIcon"
+    },
+    {
+      "name": "trash",
+      "label": "Trash",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "extensions"
+      ],
+      "component": "TrashIcon"
+    },
+    {
+      "name": "send",
+      "label": "Send",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "whatsapp"
+      ],
+      "component": "SendIcon"
+    },
+    {
+      "name": "chev",
+      "label": "Chev",
+      "group": "actions",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "ChevIcon"
+    },
+    {
+      "name": "sound",
+      "label": "Sound",
+      "group": "media",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "SoundIcon"
+    },
+    {
+      "name": "muted",
+      "label": "Muted",
+      "group": "media",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "MutedIcon"
+    },
+    {
+      "name": "pulse",
+      "label": "Pulse",
+      "group": "media",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "PulseIcon"
+    },
+    {
+      "name": "bell",
+      "label": "Bell",
+      "group": "app",
+      "tags": [
+        "existing",
+        "alerts",
+        "hub"
+      ],
+      "component": "BellIcon"
+    },
+    {
+      "name": "chat",
+      "label": "Chat",
+      "group": "app",
+      "tags": [
+        "existing",
+        "alerts",
+        "hub",
+        "whatsapp"
+      ],
+      "component": "ChatIcon"
+    },
+    {
+      "name": "puzzle",
+      "label": "Puzzle",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions",
+        "hub"
+      ],
+      "component": "PuzzleIcon"
+    },
+    {
+      "name": "dex",
+      "label": "Dex",
+      "group": "app",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "DexIcon"
+    },
+    {
+      "name": "keys",
+      "label": "Keys",
+      "group": "app",
+      "tags": [
+        "existing",
+        "hub"
+      ],
+      "component": "KeysIcon"
+    },
+    {
+      "name": "browser",
+      "label": "Browser",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions"
+      ],
+      "component": "BrowserIcon"
+    },
+    {
+      "name": "store",
+      "label": "Store",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions"
+      ],
+      "component": "StoreIcon"
+    },
+    {
+      "name": "globe",
+      "label": "Globe",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions"
+      ],
+      "component": "GlobeIcon"
+    },
+    {
+      "name": "folder",
+      "label": "Folder",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions"
+      ],
+      "component": "FolderIcon"
+    },
+    {
+      "name": "file",
+      "label": "File",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions"
+      ],
+      "component": "FileIcon"
+    },
+    {
+      "name": "qr",
+      "label": "Qr",
+      "group": "app",
+      "tags": [
+        "existing",
+        "whatsapp"
+      ],
+      "component": "QrIcon"
+    },
+    {
+      "name": "key",
+      "label": "Key",
+      "group": "app",
+      "tags": [
+        "existing",
+        "whatsapp"
+      ],
+      "component": "KeyIcon"
+    },
+    {
+      "name": "warning",
+      "label": "Warning",
+      "group": "app",
+      "tags": [
+        "existing",
+        "extensions",
+        "hub"
+      ],
+      "component": "WarningIcon"
+    },
+    {
+      "name": "art",
+      "label": "Art",
+      "group": "pokedex",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "ArtIcon"
+    },
+    {
+      "name": "star",
+      "label": "Star",
+      "group": "pokedex",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "StarIcon"
+    },
+    {
+      "name": "single",
+      "label": "Single",
+      "group": "pokedex",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "SingleIcon"
+    },
+    {
+      "name": "forms",
+      "label": "Forms",
+      "group": "pokedex",
+      "tags": [
+        "existing",
+        "pokedex"
+      ],
+      "component": "FormsIcon"
+    },
+    {
+      "name": "backpack",
+      "label": "Estoque (mochila)",
+      "group": "alerts",
+      "tags": [
+        "estoque",
+        "mochila",
+        "inventário",
+        "stock"
+      ],
+      "component": "BackpackIcon"
+    },
+    {
+      "name": "potion",
+      "label": "Potes",
+      "group": "alerts",
+      "tags": [
+        "pote",
+        "poção",
+        "cura",
+        "potion"
+      ],
+      "component": "PotionIcon"
+    },
+    {
+      "name": "sparkles",
+      "label": "Shiny",
+      "group": "alerts",
+      "tags": [
+        "shiny",
+        "brilho",
+        "raro"
+      ],
+      "component": "SparklesIcon"
+    },
+    {
+      "name": "gem",
+      "label": "Itens raros",
+      "group": "alerts",
+      "tags": [
+        "raro",
+        "pedra",
+        "fragmento",
+        "gem"
+      ],
+      "component": "GemIcon"
+    },
+    {
+      "name": "history",
+      "label": "Últimos alertas",
+      "group": "alerts",
+      "tags": [
+        "histórico",
+        "log",
+        "recentes"
+      ],
+      "component": "HistoryIcon"
+    },
+    {
+      "name": "status-online",
+      "label": "Conta online",
+      "group": "status",
+      "tags": [
+        "on",
+        "ok",
+        "conectada"
+      ],
+      "component": "StatusOnlineIcon"
+    },
+    {
+      "name": "wifi-off",
+      "label": "Sem conexão",
+      "group": "status",
+      "tags": [
+        "offline",
+        "desconectada",
+        "rede"
+      ],
+      "component": "WifiOffIcon"
+    },
+    {
+      "name": "desktop-notify",
+      "label": "Notificação do Windows",
+      "group": "destinations",
+      "tags": [
+        "notificação",
+        "desktop",
+        "toast",
+        "pc"
+      ],
+      "component": "DesktopNotifyIcon"
+    },
+    {
+      "name": "ball",
+      "label": "Ultra Ball",
+      "group": "alerts",
+      "tags": [
+        "ultra",
+        "bola",
+        "captura"
+      ],
+      "component": "BallIcon"
+    },
+    {
+      "name": "revive",
+      "label": "Revives",
+      "group": "alerts",
+      "tags": [
+        "revive",
+        "cura",
+        "reviver"
+      ],
+      "component": "ReviveIcon"
+    },
+    {
+      "name": "medal",
+      "label": "Pokémon bom (nota)",
+      "group": "alerts",
+      "tags": [
+        "nota",
+        "medalha",
+        "bom",
+        "iv"
+      ],
+      "component": "MedalIcon"
+    },
+    {
+      "name": "package",
+      "label": "Itens dropados",
+      "group": "alerts",
+      "tags": [
+        "drop",
+        "caixa",
+        "item"
+      ],
+      "component": "PackageIcon"
+    },
+    {
+      "name": "shiny-caught",
+      "label": "Shiny capturado",
+      "group": "alerts",
+      "tags": [
+        "shiny",
+        "capturou"
+      ],
+      "component": "ShinyCaughtIcon"
+    },
+    {
+      "name": "shiny-fled",
+      "label": "Shiny fugiu",
+      "group": "alerts",
+      "tags": [
+        "shiny",
+        "fugiu"
+      ],
+      "component": "ShinyFledIcon"
+    },
+    {
+      "name": "game-update",
+      "label": "Atualização do jogo",
+      "group": "alerts",
+      "tags": [
+        "versão",
+        "download",
+        "update"
+      ],
+      "component": "GameUpdateIcon"
+    },
+    {
+      "name": "status-loading",
+      "label": "Carregando",
+      "group": "status",
+      "tags": [
+        "carregando",
+        "conectando",
+        "espera"
+      ],
+      "component": "StatusLoadingIcon"
+    },
+    {
+      "name": "status-frozen",
+      "label": "Travou / erro",
+      "group": "status",
+      "tags": [
+        "off",
+        "travou",
+        "erro",
+        "problema"
+      ],
+      "component": "StatusFrozenIcon"
+    },
+    {
+      "name": "status-closed",
+      "label": "Fechada",
+      "group": "status",
+      "tags": [
+        "fechada",
+        "desligada",
+        "power"
+      ],
+      "component": "StatusClosedIcon"
+    },
+    {
+      "name": "users",
+      "label": "Grupo do WhatsApp",
+      "group": "destinations",
+      "tags": [
+        "grupo",
+        "pessoas",
+        "whatsapp"
+      ],
+      "component": "UsersIcon"
+    },
+    {
+      "name": "user",
+      "label": "Quem marcar",
+      "group": "destinations",
+      "tags": [
+        "menção",
+        "pessoa",
+        "marcar"
+      ],
+      "component": "UserIcon"
+    },
+    {
+      "name": "command",
+      "label": "Comandos no grupo",
+      "group": "destinations",
+      "tags": [
+        "comando",
+        "terminal",
+        "bot"
+      ],
+      "component": "CommandIcon"
+    },
+    {
+      "name": "search-off",
+      "label": "Nada encontrado",
+      "group": "empty",
+      "tags": [
+        "vazio",
+        "sem resultado",
+        "filtros"
+      ],
+      "component": "SearchOffIcon"
+    },
+    {
+      "name": "bell-off",
+      "label": "Nenhum alerta",
+      "group": "empty",
+      "tags": [
+        "vazio",
+        "sem alertas",
+        "silencioso"
+      ],
+      "component": "BellOffIcon"
+    },
+    {
+      "name": "inbox",
+      "label": "Lista vazia",
+      "group": "empty",
+      "tags": [
+        "vazio",
+        "caixa de entrada"
+      ],
+      "component": "InboxIcon"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+/* Janelas secundárias (Alertas, WhatsApp, Extensões): topo fixo com título e estado,
+   corpo que rola, seções separadas por linha fina. Usa os tokens de theme.css. */
+body.win{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+[hidden]{display:none!important}
+
+/* Topo: área de arraste; os botões do Windows ocupam os 150 px do canto direito. */
+.win-top{flex:none;padding:12px 150px 14px 24px;background:var(--panel);border-bottom:1px solid var(--line);-webkit-app-region:drag;app-region:drag}
+.win-top a,.win-top button,.win-top input,.win-top select{-webkit-app-region:no-drag;app-region:no-drag}
+.win-title{display:flex;align-items:center;gap:10px}
+.win-title img{flex:none;pointer-events:none}
+.win-title h1{margin:0;font:700 26px/1.1 var(--display);letter-spacing:-.2px}
+.win-sub{margin:2px 0 0 30px;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-status{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0 30px;font-size:12px;color:var(--muted)}
+.win-status>span{display:inline-flex;align-items:center;gap:7px}
+.win-status .lamp{width:7px;height:7px}
+
+.win-body{flex:1 1 0;min-height:0;overflow-y:auto;padding:18px 24px 28px;user-select:text;scrollbar-gutter:stable}
+
+/* Seções */
+.sec{padding:22px 0 24px;border-bottom:1px solid var(--line)}
+.sec:first-child{padding-top:4px}
+.sec:last-child{border-bottom:0}
+.sec h2{display:flex;align-items:center;gap:9px;margin:0 0 6px;font:600 18px/1.2 var(--display)}
+.sec h2 .ic{width:17px;height:17px;color:var(--amber)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.sec-head h2{margin:0}
+.sec p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.55;max-width:62ch}
+.sec p:last-child{margin-bottom:0}
+.sec p b{color:var(--text);font-weight:600}
+.hint{margin-top:10px!important;font-size:12px!important;color:var(--dim)!important}
+.hint b{color:var(--muted)!important}
+
+/* Opções em duas colunas */
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 20px;margin:4px 0 6px}
+.opts label{display:flex;align-items:center;gap:9px;min-height:32px;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+.opts label:has(input:disabled){opacity:.5;cursor:default}
+input[type=checkbox]{width:15px;height:15px;margin:0}
+
+/* Campos e ações */
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.field{flex:1;min-width:0;height:32px;padding:0 10px;border-radius:var(--r-ctl);background:var(--well);border:1px solid var(--line);color:var(--text);font:13px var(--body);outline:none}
+.field::placeholder{color:var(--dim)}
+.field:focus{border-color:var(--load)}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line-hi);border-radius:var(--r-ctl);background:transparent;color:var(--text);font:500 12px var(--body);cursor:pointer}
+.linkbtn .ic{width:14px;height:14px;color:var(--muted)}
+.linkbtn:hover{background:var(--raised)}
+.btn.ghost{border-color:var(--line-hi);color:var(--text)}
+.btn.danger:hover:not(:disabled){background:var(--err-soft);border-color:transparent;color:var(--err-text)}
+.btn.busy{opacity:.6;cursor:progress}
+
+/* Mensagens */
+.note{display:flex;align-items:flex-start;gap:10px;margin:14px 0 0!important;padding:10px 12px;border-radius:var(--r-ctl);font-size:12.5px!important;line-height:1.5}
+.note.bad{background:var(--amber-soft);color:var(--amber-text)!important}
+.note.ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:#CDEFDB!important}
+
+/* Vazio */
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 0;color:var(--dim);text-align:center}
+.empty .ic{width:28px;height:28px}.empty b{color:var(--muted);font-weight:600}
+
+@media(max-width:560px){.win-top{padding-left:18px}.win-body{padding:16px 18px 24px}.opts{grid-template-columns:1fr}}

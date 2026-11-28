@@ -30,7 +30,7 @@ const paths = {
 
 const START_URL = 'https://pokeidle.io/app';
 const APP_ID = 'com.corollahub.app';
-const BG = '#12151B';
+const BG = '#10191B';
 const FRAME = 2;   // espessura da moldura do painel em volta do jogo
 const MODES = ['grid', 'columns', 'rows'];
 // Páginas sem acesso ao Node, isoladas e em sandbox; o jogo continua rodando em segundo plano.

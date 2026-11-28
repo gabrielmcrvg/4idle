@@ -20,7 +20,8 @@ window.quadra.onState(s => {
   $('#status-text').textContent = LABEL[s.status] || s.status;
   if (s.qr) $('#qr').src = s.qr;
   if (s.code) $('#code').textContent = s.code;
-  $('#me').textContent = s.me ? '+' + s.me.number + (s.me.name ? ` (${s.me.name})` : '') : '—';
+  const phone = n => (/^\d{12,13}$/.test(n) ? `+${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, -4)}-${n.slice(-4)}` : '+' + n);
+  $('#me').textContent = s.me ? phone(String(s.me.number)) + (s.me.name ? ` (${s.me.name})` : '') : '—';
   error(s.error);
   $('#group-card').hidden = s.status !== 'online';
   const sel = $('#group');

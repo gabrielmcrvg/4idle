@@ -36,6 +36,7 @@ src/
 ├── preload/preload.js         Expõe só window.quadra.command / onState / onUi
 ├── renderer/                  Páginas (uma pasta por janela)
 │   ├── shared/theme.css       Tema: cores, botões, indicadores, emblemas
+│   ├── shared/icons/          Ícones de linha: sprite.svg (usado pelas páginas) + fonte icons.json
 │   ├── hub/                   Janela principal
 │   ├── pokedex/               Pokédex (data.js = dados gerados do PokéAPI)
 │   ├── extensions/            Gerenciador de extensões
@@ -64,6 +65,8 @@ navegador (câmera, notificações etc.) são negadas.
 
 ## Ferramentas
 
+- `src/renderer/shared/icons/` — ícones de interface. Use `<svg class="ic"><use href="../shared/icons/sprite.svg#nome"/></svg>`.
+  Para criar ou mudar um ícone, edite `icons.json` e rode `build.py` da skill generate-icons (veja o README da pasta); abra `catalog.html` para revisar.
 - `tools/build-pokedex-data.py` — gera `src/renderer/pokedex/data.js` a partir dos CSVs do PokéAPI.
 - `tools/build-type-emblems.py` — gera os emblemas de tipo em pixel art (SVG).
 - `scripts/iniciar.cmd` — roda pelo código-fonte no Windows (instala o Electron na primeira vez).

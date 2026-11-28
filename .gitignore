@@ -9,3 +9,4 @@ extensions/*
 # arquivos locais
 diagnostico.txt
 *.log
+.icon-work/

@@ -1,7 +1,7 @@
 {
   "name": "corollahub",
   "productName": "CorollaHUB",
-  "version": "1.1.9",
+  "version": "1.2.0",
   "description": "Várias contas do PokeIdle em uma janela",
   "author": "Gabriel",
   "main": "src/main/index.js",
@@ -28,6 +28,8 @@
     },
     "files": [
       "src/**/*",
+      "!src/renderer/shared/icons/{catalog.html,icons.json,icon-style.json,manifest.json,README.md,icons.css}",
+      "!src/renderer/shared/icons/svg/**",
       "assets/**/*",
       "package.json"
     ],

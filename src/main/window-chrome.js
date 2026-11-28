@@ -3,7 +3,7 @@
 function windowChrome(platform = process.platform) {
   return platform === 'win32' ? {
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#181b21', symbolColor: '#a1a9b6', height: 32 },
+    titleBarOverlay: { color: '#172427', symbolColor: '#93ABA8', height: 32 },
   } : {};
 }
 module.exports = windowChrome;

@@ -49,6 +49,13 @@ window.quadra.onState(s => {
   b.addEventListener('click', () => send('alerts-whatsapp')); st.append(b);
   });
 
+  renderSection('status', [w.conectado, w.grupo, cfg.whatsapp, cfg.windows], () => {
+    lamp('#st-wa', w.conectado && cfg.whatsapp ? 'ok' : w.conectado ? 'dim' : 'amber',
+      !w.conectado ? 'WhatsApp desconectado' : cfg.whatsapp ? `WhatsApp: grupo “${w.grupo}”` : 'WhatsApp conectado, avisos desligados');
+    lamp('#st-win', cfg.windows ? 'ok' : 'dim', cfg.windows ? 'Notificações do Windows ligadas' : 'Notificações do Windows desligadas');
+  });
+  renderSection('latest', s.historico[0] || null, () => showLatest(s.historico[0]));
+
   const parts = w.participantes || [];
   const phone = n => (n && /^\d{12,13}$/.test(n) ? `+${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, -4)}-${n.slice(-4)}` : n);
   renderSection('tags', [w.conectado, parts, cfg.marcar, s.contas.map(c => [c.id, c.nome])], () => $('#tags').replaceChildren(...(w.conectado ? s.contas.map(c => {
@@ -74,7 +81,7 @@ window.quadra.onState(s => {
   })));
 
   // Estoque atual informado pelo jogo, independente dos avisos de novos drops.
-  const rareNames = { '70000': 'Boss Token', '70011': 'Chave', '70012': 'Shiny', '70013': 'Bicicleta', '70018': 'Osso' };
+  const rareNames = { '70000': 'Boss Token', '70011': 'Frag. Chave', '70012': 'Frag. Shiny Stone', '70013': 'Frag. Bicicleta', '70018': 'Osso' };
   const rareTypes = s.dropTypes || [];
   const rareRows = s.contas.map(c => ({ id: c.id, name: c.nome, values: rareTypes.map(item => {
     const value = c.items?.[item.id] ?? 0;
@@ -174,8 +181,43 @@ window.quadra.onState(s => {
     t.textContent = `${when.toLocaleDateString('pt-BR')} ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
     d.append(t, h.text);
     return d;
-  }) : [Object.assign(document.createElement('div'), { textContent: 'Nenhum alerta ainda.' })])));
+  }) : [emptyLog()])));
 });
+
+// Topo: uma luz e um texto por destino.
+const LAMP = { ok: 'var(--ok)', amber: 'var(--amber)', dim: 'var(--dim)' };
+function lamp(sel, tone, text) {
+  const box = $(sel);
+  box.querySelector('.lamp').style.setProperty('--c', LAMP[tone]);
+  box.querySelector('span').textContent = text;
+}
+
+// Último alerta em destaque; quando chega um novo com a janela aberta, a luz pisca três vezes.
+let latestAt;   // undefined até a primeira leitura, para não piscar ao abrir a janela
+function showLatest(h) {
+  const box = $('#latest'), light = box.querySelector('.lamp');
+  box.classList.toggle('none', !h);
+  if (!h) {
+    latestAt = '';
+    box.querySelector('b').textContent = 'Nenhum alerta ainda';
+    box.querySelector('time').textContent = '';
+    box.querySelector('small').textContent = 'O último aviso enviado aparece aqui.';
+    return;
+  }
+  const when = new Date(h.t), today = when.toDateString() === new Date().toDateString();
+  box.querySelector('b').textContent = h.text;
+  box.querySelector('time').textContent = when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  box.querySelector('small').textContent = today ? 'Último alerta, hoje' : `Último alerta, ${when.toLocaleDateString('pt-BR')}`;
+  if (latestAt !== undefined && latestAt !== h.t) { light.classList.remove('pisca'); void light.offsetWidth; light.classList.add('pisca'); }
+  latestAt = h.t;
+}
+
+function emptyLog() {
+  const d = document.createElement('div');
+  d.className = 'al-empty';
+  d.innerHTML = '<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell-off"/></svg><b>Nenhum alerta ainda.</b><span>Os avisos enviados aparecem aqui.</span>';
+  return d;
+}
 
 function setItem(id, group) {
   const potes = cfg.potes.ids.filter(x => x !== id), revives = cfg.revives.ids.filter(x => x !== id);

@@ -1,0 +1,134 @@
+{
+  "name": "corolla-line",
+  "grid": 24,
+  "live": 21,
+  "paint": "stroke",
+  "prefix": "ic",
+  "stroke": {
+    "width": 1.7,
+    "linecap": "round",
+    "linejoin": "round"
+  },
+  "radius": {
+    "outer": 2,
+    "inner": 1
+  },
+  "tones": {
+    "line": {
+      "fallback": "currentColor",
+      "fallbackOpacity": 1
+    }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "line": {
+          "hex": "#A1A9B6",
+          "token": "--muted"
+        }
+      },
+      "hover": {
+        "line": {
+          "hex": "#E9EDF3",
+          "token": "--text"
+        }
+      },
+      "active": {
+        "line": "#FFB7BF"
+      },
+      "disabled": {
+        "line": "#3C3F46"
+      }
+    },
+    "dark": {
+      "default": {
+        "line": {
+          "hex": "#A1A9B6",
+          "token": "--muted"
+        }
+      },
+      "hover": {
+        "line": {
+          "hex": "#E9EDF3",
+          "token": "--text"
+        }
+      },
+      "active": {
+        "line": "#FFB7BF"
+      },
+      "disabled": {
+        "line": "#3C3F46"
+      }
+    }
+  },
+  "sizes": [
+    14,
+    16,
+    24
+  ],
+  "darkMode": "class",
+  "darkSelector": [
+    ":root"
+  ],
+  "context": {
+    "font": "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif",
+    "radius": 8,
+    "brand": "#EE5261",
+    "onBrand": "#FFFFFF",
+    "surface": "#181B21",
+    "sidebar": "#101216",
+    "text": "#E9EDF3",
+    "border": "#2B3039",
+    "surfaceDark": "#181B21",
+    "sidebarDark": "#101216",
+    "textDark": "#E9EDF3",
+    "borderDark": "#2B3039"
+  },
+  "rationale": [
+    {
+      "decision": "Outline, one tone, currentColor",
+      "because": "The app already has 43 hand-drawn line icons painted with currentColor via .ic",
+      "source": "src/renderer/shared/theme.css:6"
+    },
+    {
+      "decision": "Stroke 1.7, round caps and joins",
+      "because": ".ic sets stroke-width:1.7; stroke-linecap/linejoin:round",
+      "source": "src/renderer/shared/theme.css:6"
+    },
+    {
+      "decision": "24 grid, 16 px default, 14 px in chips",
+      "because": "Every symbol uses viewBox 0 0 24 24; .ic is 16 px, .chip .ic is 14 px",
+      "source": "src/renderer/shared/theme.css:6,21"
+    },
+    {
+      "decision": "Live area 21 (1.5 to 22.5, stroke included)",
+      "because": "The existing set reaches 1.65 (puzzle) and 22.35 (bell); 21 keeps them unchanged except the bell, moved up 1 unit",
+      "source": "src/renderer/extensions/index.html:3"
+    },
+    {
+      "decision": "Corners rx 2 outer, 1 to 1.5 inner",
+      "because": "Existing frames use rx 1.5 to 2.5; --radius is 8px and buttons 6px (soft, not pill)",
+      "source": "src/renderer/hub/index.html:3"
+    },
+    {
+      "decision": "Default --muted, hover --text",
+      "because": ".btn is color:var(--muted), .btn:hover color:var(--text)",
+      "source": "src/renderer/shared/theme.css:12-13"
+    },
+    {
+      "decision": "Active #FFB7BF",
+      "because": ".btn.active color is #ffb7bf on the red-tinted pill",
+      "source": "src/renderer/shared/theme.css:15"
+    },
+    {
+      "decision": "Disabled #3C3F46",
+      "because": ".btn:disabled is opacity .3: --muted at 30% over --bg",
+      "source": "src/renderer/shared/theme.css:14"
+    },
+    {
+      "decision": "Dark only (light palette mirrors dark)",
+      "because": ":root sets color-scheme:dark and there is no light theme",
+      "source": "src/renderer/shared/theme.css:2"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ const { BrowserWindow, dialog } = require('electron');
 const { ctx, paths, BG, secured, alive } = require('../context');
 const wa = require('../whatsapp');
 const alerts = require('../alerts');
-require('../commands');   // responde /estoque, /shinies… no grupo
+const commands = require('../commands');   // responde /estoque, /shinies… no grupo
 
 let waWin = null;
 
@@ -13,7 +13,15 @@ wa.events.on('change', push);
 // Cada shiny vira mensagem no grupo. Sem conexão, o aviso espera (até 20) e sai quando o WhatsApp voltar.
 const pending = [];
 const ready = () => { const s = wa.state(); return s.status === 'online' && Boolean(s.target); };
-function flush() { while (ready() && pending.length) { const m = pending.shift(); const tag = mention(m.conta); wa.send(tag ? `@${tag.user} ${m.text}` : m.text, tag ? [tag.id] : []).catch(() => {}); } }
+function flush() {
+  while (ready() && pending.length) {
+    const m = pending.shift();
+    // atualização do jogo: com vários HUBs no mesmo bot, só um avisa cada versão
+    if (m.tipo === 'atualizacao') { commands.sendOnce(m.text); continue; }
+    const tag = mention(m.conta);
+    wa.send(tag ? `@${tag.user} ${m.text}` : m.text, tag ? [tag.id] : []).catch(() => {});
+  }
+}
 // Quem marcar: escolhido por conta na janela Alertas; só vale se a pessoa estiver no grupo escolhido.
 function mention(conta) {
   const id = conta != null ? alerts.config().marcar?.[conta] : null;
@@ -21,9 +29,9 @@ function mention(conta) {
   const p = wa.participants().find(x => x.id === id);
   return p ? { id: p.id, user: p.id.split('@')[0] } : null;
 }
-alerts.events.on('alert', ({ text, conta }) => {
+alerts.events.on('alert', ({ tipo, text, conta }) => {
   if (!wa.hasSession()) return;                 // WhatsApp nunca conectado neste HUB: só a notificação do Windows
-  pending.push({ conta, text: pending.length || !ready() ? text + ' (aviso atrasado: o WhatsApp estava desconectado)' : text });
+  pending.push({ tipo, conta, text: pending.length || !ready() ? text + ' (aviso atrasado: o WhatsApp estava desconectado)' : text });
   if (pending.length > 20) pending.shift();
   flush();
 });

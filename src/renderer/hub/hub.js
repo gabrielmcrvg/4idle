@@ -4,8 +4,35 @@ if (detachedId) document.body.classList.add('detached');
 // Tipos (cor + emblema em pixel art) vêm de types.js.
 const TYPES = QUADRA_TYPES;
 const typeOf = key => TYPES[key] || TYPES.fire;
-const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const ic = name => `<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#${name}"/></svg>`;
 const emblem = type => `<span class="emblem" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#t-${type}"/></svg></span>`;
+// Estado de uma conta -> ícone + texto (online, carregando, sem conexão, fechada, travada).
+const OFFLINE = ['offline', 'disconnected', 'login'];
+function statusOf(a, online = true) {
+  const kind = a.alert?.kind;
+  if (online === false || OFFLINE.includes(kind)) return { key: 'offline', icon: 'wifi-off', text: a.alert?.message || 'Sem conexão' };
+  if (kind === 'crash') return { key: 'closed', icon: 'status-closed', text: a.alert.message };
+  if (kind) return { key: 'frozen', icon: 'status-frozen', text: a.alert.message };
+  if (a.loading) return { key: 'loading', icon: 'status-loading', text: 'Carregando…' };
+  return { key: 'online', icon: 'status-online', text: 'Online' };
+}
+const RANK = ['online', 'loading', 'frozen', 'offline', 'closed'];
+function setStatus(el, st) {
+  if (el.dataset.status !== st.key) { el.dataset.status = st.key; el.innerHTML = ic(st.icon); }
+  el.title = st.text;
+  el.setAttribute('aria-label', st.text);
+}
+// Luz de uma conta no topo. Quando uma conta passa a precisar de atenção, a luz pisca três vezes.
+const ATTENTION = ['frozen', 'closed', 'offline'];
+function setLamp(el, st, text) {
+  const before = el.dataset.status;
+  if (before !== st.key) {
+    el.dataset.status = st.key;
+    if (before && ATTENTION.includes(st.key)) { el.classList.remove('pisca'); void el.offsetWidth; el.classList.add('pisca'); }
+  }
+  el.title = text;
+  el.setAttribute('aria-label', text);
+}
 const paint = (el, type) => { const t = typeOf(type); el.style.setProperty('--type', t.color); el.style.setProperty('--glyph', t.glyph); };
 
 const container = document.querySelector('#panels');
@@ -26,7 +53,7 @@ function makePanel(id) {
     : `<button class="btn tool expand" data-action="focus">${ic('expand')}</button><button class="btn tool" data-action="detach" title="Destacar em outra janela">${ic('detach')}</button>`;
   panel.innerHTML = `<div class="bar">
     <strong class="tag handle" draggable="${!detachedId}">
-      ${detachedId ? '' : `<span class="grip">${ic('grip')}</span>`}<span class="emblem-slot"></span><span class="warn">${ic('warning')}</span><span class="name"></span>
+      ${detachedId ? '' : `<span class="grip">${ic('grip')}</span>`}<span class="emblem-slot"></span><span class="state" role="img"></span><span class="name"></span>
     </strong>
     <button class="btn tool back" data-action="back" title="Voltar">${ic('back')}</button>
     <button class="btn tool reload" data-action="reload">${ic('reload')}</button>
@@ -85,7 +112,7 @@ function makePanel(id) {
       if (dragId !== null && dragId !== id) send('move', { id: dragId, to: id });
     });
   }
-  controls.set(panel, Object.fromEntries(['name', 'tag', 'url', 'zoom', 'mute', 'expand', 'emblem-slot'].map(key => [key, panel.querySelector('.' + key)])));
+  controls.set(panel, Object.fromEntries(['name', 'tag', 'url', 'zoom', 'mute', 'expand', 'emblem-slot', 'state'].map(key => [key, panel.querySelector('.' + key)])));
   container.append(panel);
   return panel;
 }
@@ -163,7 +190,7 @@ function tick() {
   const now = Date.now();
   for (const [panel, at] of retries) {
     const left = Math.max(0, Math.ceil((at - now) / 1000));
-    panel.querySelector('.alert-time').textContent = left > 0 ? `· ${left}s` : '· agora';
+    panel.querySelector('.alert-time').textContent = left > 0 ? `em ${left}s` : 'agora';
     panel.querySelector('.alert-pill').title = `${panel.querySelector('.alert-text').textContent} — ${left > 0 ? `recarrega sozinha em ${left}s` : 'recarregando…'}`;
   }
   if (!retries.size) { clearInterval(ticker); ticker = null; }
@@ -182,7 +209,7 @@ function showAlert(panel, alert) {
     tick();
   } else {
     retries.delete(panel);
-    time.textContent = alert.kind === 'offline' ? '· aguardando' : alert.paused ? '· pausada' : '';
+    time.textContent = alert.kind === 'offline' ? 'aguardando' : alert.paused ? 'pausada' : '';
     panel.querySelector('.alert-pill').title = alert.message + (alert.kind === 'offline' ? ' — recarrega quando a internet voltar'
       : alert.paused ? ' — a recarga automática parou depois de várias tentativas; use Recarregar'
       : alert.kind === 'login' ? ' — entre na conta de novo' : !alert.auto ? ' — recarga automática desligada' : '');
@@ -205,6 +232,28 @@ function toolbar(state) {
   document.body.classList.toggle('is-loading', loading);
   document.body.classList.toggle('is-error', error);
   document.body.classList.toggle('is-ok', !loading && !error);
+  // Ícone ao lado dos LEDs: o pior estado entre as contas desta janela.
+  const worst = state.panels.map(a => statusOf(a, state.online)).reduce((w, st) => RANK.indexOf(st.key) > RANK.indexOf(w.key) ? st : w,
+    state.online === false ? statusOf({}, false) : { key: 'online', icon: 'status-online', text: 'Online' });
+  const all = { online: 'Todas as contas online', loading: 'Carregando…', offline: 'Sem conexão', closed: 'Conta fechada', frozen: 'Conta travada' };
+  const box = document.querySelector('#led-state');
+  const summary = state.detachedWindow || state.panels.length === 1 ? worst.text : worst.key === 'online' ? all.online : `${all[worst.key]} — ${worst.text}`;
+  box.dataset.status = worst.key;
+  box.setAttribute('aria-label', summary);
+  document.querySelector('#leds').title = summary;
+  // Uma luz por conta, com a conta e o estado na dica; ao lado, o resumo em texto.
+  const list = state.panels.length ? state.panels : [{ id: 0, label: '' }];
+  if (box.dataset.ids !== list.map(a => a.id).join()) {
+    box.dataset.ids = list.map(a => a.id).join();
+    box.replaceChildren(...list.map(() => Object.assign(document.createElement('span'), { className: 'lamp' })));
+    box.querySelectorAll('.lamp').forEach(el => el.setAttribute('role', 'img'));
+  }
+  const states = list.map(a => a.label ? statusOf(a, state.online) : worst);
+  list.forEach((a, i) => setLamp(box.children[i], states[i], a.label ? `${a.label}: ${states[i].text}` : states[i].text));
+  const online = states.filter(st => st.key === 'online').length;
+  document.querySelector('#led-text').textContent = list.length > 1 && worst.key !== 'offline'
+    ? (online === list.length ? `${online} contas online` : `${online} de ${list.length} online`)
+    : worst.text;
 }
 
 window.quadra.onState(state => {
@@ -249,6 +298,7 @@ window.quadra.onState(state => {
     panel.classList.toggle('active', state.active === a.id && state.panels.length > 1);
     panel.classList.toggle('loading', a.loading);
     panel.classList.toggle('error', Boolean(a.alert));
+    setStatus(refs.state, statusOf(a, state.online));
 
     // nome e tipo
     if (panel.dataset.type !== a.type) {

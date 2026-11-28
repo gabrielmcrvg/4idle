@@ -21,7 +21,7 @@ const DEX = POKEDEX.map(([n, name, types, region, flags, pid], i) => ({
 }));
 
 const $ = s => document.querySelector(s);
-const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const ic = name => `<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#${name}"/></svg>`;
 const typeVars = t => `--type:${TYPES[t].color};--glyph:${TYPES[t].glyph}`;
 const emblem = t => `<span class="emblem" style="${typeVars(t)}" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#t-${t}"/></svg></span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -222,7 +222,7 @@ function update() {
   if (key === lastKey) return;
   lastKey = key;
   results.innerHTML = list.length ? list.map(card).join('')
-    : `<div class="empty"><b>Nenhum Pokémon com esses filtros.</b><span>Tire um tipo ou uma região para ver mais.</span></div>`;
+    : `<div class="empty">${ic('search-off')}<b>Nenhum Pokémon com esses filtros.</b><span>Tire um tipo ou uma região para ver mais.</span></div>`;
   results.scrollTop = 0;
 }
 update();

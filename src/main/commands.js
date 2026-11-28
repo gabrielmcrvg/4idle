@@ -50,7 +50,7 @@ function contaStatus(a) {
   if (a.loading) return '🟡 carregando';
   if (!m.sockets.size) return m.seenSocket ? '🟡 sem conexão com o jogo (tentando reconectar)' : '🟡 conectando ao jogo';
   if (m.lastFrame && Date.now() - m.lastFrame > QUIET) return `🟡 conectada, mas sem atividade ${ago(Date.now() - m.lastFrame)}`;
-  return m.lastFrame ? `🟢 on (jogo rodando, última atividade ${ago(Date.now() - m.lastFrame)})` : '🟢 on';
+  return '🟢 on';   // tudo certo: sem detalhes (só as contas com problema explicam o que houve)
 }
 function status() {
   const up = Math.round(process.uptime() / 60);
@@ -84,13 +84,15 @@ function tutorial() {
 
 // Com mais de um HUB no mesmo bot, cada um espera um instante e não responde se outro já mandou
 // exatamente a mesma resposta (ex.: /tutorial, ou dois HUBs abertos com as mesmas contas).
-const ownSent = new Map();   // texto -> quando o bot mandou
-wa.events.on('own-message', ({ text }) => ownSent.set(text.trim(), Date.now()));
+// O aviso de atualização do jogo traz o horário, que muda de um HUB para outro: ele é comparado pela versão.
+const ownSent = new Map();   // chave -> quando o bot mandou
+const keyOf = text => { const v = String(text).match(/Atualização nova do jogo: versão ([^\s,]+)/); return v ? 'atualizacao:' + v[1] : String(text).trim(); };
+wa.events.on('own-message', ({ text }) => ownSent.set(keyOf(text), Date.now()));
 function sendOnce(text) {
   // vez de cada HUB pelo número do aparelho: um responde, os outros veem a resposta e desistem
   const wait = 300 + (wa.deviceSlot() % 6) * 1800 + Math.floor(Math.random() * 300);
   setTimeout(() => {
-    const key = text.trim();
+    const key = keyOf(text);
     if (Date.now() - (ownSent.get(key) || 0) < 15_000) return;   // a mesma resposta já saiu
     ownSent.set(key, Date.now());
     for (const [k, at] of ownSent) if (Date.now() - at > 60_000) ownSent.delete(k);
@@ -119,4 +121,4 @@ wa.events.on('message', ({ text, at, from }) => {
   sendOnce(reply);
 });
 
-Object.assign(module.exports, { COMMANDS, HELP });
+Object.assign(module.exports, { COMMANDS, HELP, sendOnce });

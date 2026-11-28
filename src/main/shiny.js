@@ -17,12 +17,15 @@ const alerts = require('./alerts');
 
 const events = new EventEmitter();
 const WINDOW = 3 * 60_000;      // aviso pelo campo e subida no contador dentro disso = o mesmo shiny
+const MERGE = 45_000;           // "apareceu" e "fugiu" da mesma espécie na mesma conta dentro disso = uma mensagem só
 const QUICK = /"sh":[1-9t]|"shiny":true|"dexMud"/;   // filtro barato antes de ler o JSON
 
 const file = () => path.join(app.getPath('userData'), 'shinies.json');
 let data = null;
 const live = new Map();   // conta -> Map(slot -> { nome, nivel, especie, em })
 const recent = [];        // avisos recentes { conta, tipo, especie, em } para não repetir
+const caught = [];        // capturas confirmadas pelo jogo { conta, especie, nome, nivel, em }, para dar nome ao contador
+const held = [];          // "apareceu"/"fugiu" esperando o par { conta, tipo, especie, nome, nivel, text, title, timer }
 
 function load() {
   if (data) return data;
@@ -68,7 +71,42 @@ function fire(a, tipo, info) {
   if (tipo === 'visto') text = `✨ ${nome}${nv} apareceu na conta ${label(a)}, às ${hora()}!\nShinies vistos: ${c.vistos} nesta conta · ${t.vistos} no total`;
   else if (tipo === 'capturado') text = `🎉 ${label(a)} capturou ${info.nome ? 'o ' + nome : 'um shiny'}${nv}, às ${hora()}!\nShinies capturados: ${c.capturados} nesta conta · ${t.capturados} no total`;
   else text = `💨 ${info.nome ? 'O ' + nome : 'O shiny'} fugiu da conta ${label(a)}, às ${hora()}.`;
-  alerts.emit('shiny-' + tipo, text, a.id, tipo === 'visto' ? 'Shiny!' : tipo === 'capturado' ? 'Shiny capturado!' : 'Shiny fugiu');
+  notify(a, tipo, info, text, tipo === 'visto' ? 'Shiny!' : tipo === 'capturado' ? 'Shiny capturado!' : 'Shiny fugiu');
+}
+
+// "Apareceu" e "fugiu" da mesma espécie na mesma conta em até 45 s viram uma mensagem só.
+// Cada um espera o par por até 45 s (só quando o aviso do par está ligado); sem par, sai sozinho.
+const samePair = (h, a, info) => h.conta === a.id &&
+  (h.especie != null && info.especie != null ? h.especie === info.especie : Boolean(h.nome && info.nome && h.nome === info.nome));
+function release(h) {
+  clearTimeout(h.timer);
+  held.splice(held.indexOf(h), 1);
+  alerts.emit('shiny-' + h.tipo, h.text, h.conta, h.title);
+}
+function notify(a, tipo, info, text, title) {
+  if (tipo === 'capturado') {
+    // a captura sai na ordem: o "apareceu" que estava esperando vai antes
+    for (const h of held.filter(h => samePair(h, a, info))) release(h);
+    return alerts.emit('shiny-capturado', text, a.id, title);
+  }
+  const pair = tipo === 'visto' ? 'fugiu' : 'visto';
+  const h = held.find(x => x.tipo === pair && samePair(x, a, info));
+  if (h) {
+    clearTimeout(h.timer);
+    held.splice(held.indexOf(h), 1);
+    const visto = tipo === 'visto' ? info : h;
+    const nomeP = info.nome || h.nome, nv = visto.nivel || info.nivel || h.nivel;
+    const c = conta(a.id), t = totals();
+    alerts.emit('shiny-visto', `✨💨 ${nomeP ? 'Shiny ' + nomeP : 'Um shiny'}${nv ? ` (nv ${nv})` : ''} apareceu e fugiu da conta ${label(a)}, às ${hora()}.
+` +
+      `Shinies vistos: ${c.vistos} nesta conta · ${t.vistos} no total`, a.id, 'Shiny apareceu e fugiu');
+    return;
+  }
+  const o = opts();
+  if (!(pair === 'visto' ? o.visto : o.fuga)) return alerts.emit('shiny-' + tipo, text, a.id, title);
+  const item = { conta: a.id, tipo, especie: info.especie ?? null, nome: info.nome || null, nivel: info.nivel || null, text, title };
+  item.timer = setTimeout(() => { if (held.includes(item)) release(item); }, MERGE);
+  held.push(item);
 }
 
 function onCampo(a, j) {
@@ -96,6 +134,7 @@ function onBatalha(a, j) {
       // o jogo confirma a captura com o pokémon (nome, nível, espécie)
       const pk = e.pokemon, especie = pk.speciesId ?? null;
       for (const m of mobs.values()) if (m.especie === especie) m.capturado = true;
+      caught.push({ conta: a.id, especie, nome: pk.nome, nivel: pk.level, em: Date.now() });
       if (!seenRecently(a.id, 'capturado', especie)) fire(a, 'capturado', { nome: pk.nome, nivel: pk.level, especie });
     } else if (e.k === 'bola' && e.shiny && e.sucesso) {
       const m = mobs.get(e.slot);
@@ -127,11 +166,19 @@ function onDex(a, dex) {
       if (now < before) continue;
       // primeira vez que a espécie aparece nesta conta: só conta se o campo acabou de mostrar um shiny dela
       const fresh = before == null ? (recentShiny(a.id, especie) && now > 0 ? 1 : 0) : now - before;
-      const m = recentShiny(a.id, especie);
+      // captura pelo contador: o nome (e nível) vêm do evento de captura do jogo, se ele chegou
+      const m = (tipo === 'capturado' && recentCatch(a.id, especie)) || recentShiny(a.id, especie);
       for (let i = 0; i < fresh; i++) if (!seenRecently(a.id, tipo, especie)) fire(a, tipo, { especie, nome: m?.nome || nomeDe(a.id, especie), nivel: m?.nivel });
     }
   }
   if (changed) persist();
+}
+
+// Pokémon shiny dessa espécie que o jogo confirmou como capturado nos últimos minutos.
+function recentCatch(id, especie) {
+  while (caught.length && Date.now() - caught[0].em > WINDOW) caught.shift();
+  for (let i = caught.length - 1; i >= 0; i--) if (caught[i].conta === id && caught[i].especie === especie) return caught[i];
+  return null;
 }
 
 // Criatura com sh dessa espécie vista em campo nos últimos minutos (para dar nome e nível ao aviso).

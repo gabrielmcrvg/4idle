@@ -1,20 +1,20 @@
 // Janela "Extensões": instalar (navegador, Chrome Web Store, pasta/arquivo), listar e remover.
 const $ = s => document.querySelector(s);
-const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#${n}"/></svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cmd = (name, value) => window.quadra.command(name, value);
 const icon = src => src ? `<img class="xicon" src="${src}" alt="">` : `<span class="xicon none">${ic('puzzle')}</span>`;
-const sitesLine = sites => sites?.length ? `${ic('globe')}<span>${esc(sites.slice(0, 4).join(', '))}${sites.length > 4 ? ` +${sites.length - 4}` : ''}</span>` : '';
+const sitesLine = sites => sites?.length ? `<span>${ic('globe')}<span>${esc(sites.slice(0, 4).join(', '))}${sites.length > 4 ? ` +${sites.length - 4}` : ''}</span></span>` : '';
 
 // ---------- aviso no rodapé ----------
 function notice(text, { kind = 'ok', reload = false } = {}) {
   const el = $('#notice');
   el.hidden = false;
-  el.className = `xm-notice ${kind}`;
+  el.className = `ext-notice ${kind}`;
   $('#notice-text').textContent = text;
   $('#reload-all').hidden = !reload;
 }
-$('#reload-all').addEventListener('click', async () => { await cmd('reload-all'); notice('Contas recarregadas — as extensões já estão ativas nas páginas.'); });
+$('#reload-all').addEventListener('click', async () => { await cmd('reload-all'); notice('Contas recarregadas. As extensões já estão ativas nas páginas.'); });
 
 async function run(promise, busyButton) {
   busyButton?.classList.add('busy');
@@ -40,7 +40,7 @@ document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', (
 }));
 
 // ---------- do navegador ----------
-const STATUS = { new: ['Instalar', ''], update: ['Atualizar', 'upd'], installed: ['Instalada', 'done'] };
+const STATUS = { new: ['Instalar', 'new'], update: ['Atualizar', 'upd'], installed: ['Instalada', 'done'] };
 async function scan() {
   const list = $('#scan-list');
   list.innerHTML = '<div class="muted">Procurando…</div>';
@@ -52,7 +52,7 @@ async function scan() {
   list.innerHTML = found.map(e => {
     const [label, cls] = STATUS[e.status];
     return `<div class="xrow">${icon(e.icon)}<div class="xinfo"><b>${esc(e.name)}</b> <span class="ver">${esc(e.version)}</span>
-      <small>${esc(e.browser)} • ${esc(e.profile)}${e.sites?.length ? ' • ' : ''}${sitesLine(e.sites)}</small></div>
+      <small><span>${esc(e.browser)}, ${esc(e.profile)}</span>${sitesLine(e.sites)}</small></div>
       <button class="btn mini ${cls}" data-key="${e.key}" ${e.status === 'installed' ? 'disabled' : ''}>${e.status === 'installed' ? ic('check') : ''}<span>${label}</span></button></div>`;
   }).join('');
 }
@@ -76,18 +76,26 @@ $('#pick-file').addEventListener('click', e => run(cmd('ext-install-file'), e.cu
 $('#open-folder').addEventListener('click', () => cmd('ext-open-folder'));
 
 // ---------- instaladas ----------
+// Resumo no topo: quantas estão ativas e se alguma está com erro.
+function status(list) {
+  const el = $('#ext-status'), bad = list.filter(e => e.error).length, on = list.filter(e => e.loaded && !e.error).length;
+  el.className = bad ? 'bad' : on ? 'ok' : '';
+  el.querySelector('span').textContent = bad ? `${bad} com erro, ${on} ativa${on === 1 ? '' : 's'}`
+    : on ? `${on} extens${on === 1 ? 'ão ativa' : 'ões ativas'} em todas as contas` : 'Nenhuma extensão ativa';
+}
 async function refresh() {
   const { installed = [], accounts } = await cmd('ext-list') || {};
   $('#acc-count').textContent = accounts ? `todas as ${accounts}` : 'todas as';
   const box = $('#installed');
+  status(installed);
   if (!installed.length) {
-    box.innerHTML = `<div class="empty">${ic('puzzle')}<b>Nenhuma extensão instalada.</b><span>Use uma das opções acima para instalar.</span></div>`;
+    box.innerHTML = `<div class="empty">${ic('inbox')}<b>Nenhuma extensão instalada.</b><span>Use uma das opções acima para instalar.</span></div>`;
     return;
   }
   box.innerHTML = installed.map(e => `<div class="xrow big${e.error ? ' has-error' : ''}">${icon(e.icon)}
     <div class="xinfo"><b>${esc(e.name)}</b> <span class="ver">${esc(e.version)}</span>${e.source === 'projeto' ? ' <span class="tag">pasta do projeto</span>' : ''}
       ${e.description ? `<p>${esc(e.description)}</p>` : ''}
-      <small>${e.error ? `<span class="err">${ic('warning')}${esc(e.error)}</span>` : `${e.loaded ? '<span class="ok">● ativa em todas as contas</span>' : '<span class="muted">não carregada</span>'}${e.sites?.length ? ' • ' : ''}${sitesLine(e.sites)}`}</small>
+      <small>${e.error ? `<span class="err">${ic('warning')}${esc(e.error)}</span>` : `${e.loaded ? '<span class="on"><i class="lamp"></i>ativa em todas as contas</span>' : '<span class="off"><i class="lamp"></i>não carregada</span>'}${sitesLine(e.sites)}`}</small>
     </div>
     <button class="btn mini danger" data-remove="${esc(e.folder)}" ${e.source === 'projeto' ? 'disabled title="Está na pasta extensions do projeto"' : 'title="Remover de todas as contas"'}>${ic('trash')}<span>Remover</span></button></div>`).join('');
 }
