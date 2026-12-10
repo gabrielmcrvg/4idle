@@ -59,7 +59,7 @@ function status() {
 }
 
 // Tutorial para os amigos: baixar, instalar e ligar o HUB deles ao bot.
-const RELEASES = 'https://github.com/gabrielmcrvg/projeto-pisca-pisca/releases/latest';
+const RELEASES = 'https://github.com/gabrielmcrvg/4idle/releases/latest';
 function tutorial() {
   const n = wa.botNumber();
   const num = n && /^\d{12,13}$/.test(n) ? `+${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, -4)}-${n.slice(-4)}` : 'o número deste bot';
