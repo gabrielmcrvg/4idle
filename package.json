@@ -1,7 +1,7 @@
 {
   "name": "corollahub",
   "productName": "4Idle",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Várias contas do PokeIdle em uma janela",
   "author": "Gabriel",
   "main": "src/main/index.js",

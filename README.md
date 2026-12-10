@@ -6,8 +6,8 @@ Acompanhe até quatro contas do **PokeIdle** lado a lado, com logins separados, 
 
 Windows 10 ou 11 (64 bits). **[Ver a versão mais recente](https://github.com/gabrielmcrvg/4idle/releases/latest)**.
 
-1. Baixe o instalador da versão 1.3.0:
-   - **[4Idle-Setup-1.3.0.exe](https://github.com/gabrielmcrvg/4idle/releases/download/v1.3.0/4Idle-Setup-1.3.0.exe)** — inclui atalhos na área de trabalho e no Menu Iniciar.
+1. Baixe o instalador da versão 1.3.1:
+   - **[4Idle-Setup-1.3.1.exe](https://github.com/gabrielmcrvg/4idle/releases/download/v1.3.1/4Idle-Setup-1.3.1.exe)** — inclui atalhos na área de trabalho e no Menu Iniciar.
 2. Abra o arquivo. Na primeira vez o Windows pode mostrar **“O Windows protegeu o computador”**, porque o app não
    tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
 
