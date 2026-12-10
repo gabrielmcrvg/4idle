@@ -5,7 +5,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { app } = require('electron');
-const QRCode = require('qrcode');
 const { ctx } = require('./context');
 const { save } = require('./config');
 
@@ -23,12 +22,24 @@ const authDir = () => path.join(app.getPath('userData'), 'whatsapp-sessao');
 const hasSession = () => fs.existsSync(path.join(authDir(), 'creds.json'));
 const settings = () => (ctx.config.whatsapp ||= {});
 
+// Opção "Ativar bot do WhatsApp" (desligada por padrão). Desligada: a biblioteca não é carregada, nada conecta,
+// os alertas saem só no Windows e os comandos do grupo não respondem. A sessão salva (whatsapp-sessao) fica
+// guardada: ao religar, reconecta sem escanear de novo.
+const enabled = () => settings().botAtivo === true;
+function setEnabled(on) {
+  settings().botAtivo = Boolean(on);
+  save();
+  if (on) { if (st.error && /desligado/.test(st.error)) st = { ...st, error: null }; autoStart(); }
+  else stop();
+  events.emit('change', state());
+}
+
 const silent = { level: 'silent', trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {}, child() { return silent; } };
 
 function set(patch) { st = { ...st, ...patch }; events.emit('change', state()); }
 function state() {
   const s = settings();
-  return { ...st, target: s.target || null, targetName: s.targetName || '', hasSession: hasSession() };
+  return { ...st, enabled: enabled(), target: s.target || null, targetName: s.targetName || '', hasSession: hasSession() };
 }
 
 async function load() {
@@ -47,6 +58,7 @@ async function load() {
 
 // Liga (ou religa). Com `number`, pede o código de 8 letras em vez do QR.
 async function start(number) {
+  if (!enabled()) { set({ status: 'off', qr: null, code: null, error: 'O bot do WhatsApp está desligado. Marque "Ativar bot do WhatsApp" para usar.' }); return; }
   stopSocket();
   wanted = true;
   phone = number ? String(number).replace(/\D/g, '') : null;
@@ -80,7 +92,7 @@ async function start(number) {
         try { const code = await s.requestPairingCode(phone); set({ status: 'code', code: code.match(/.{1,4}/g).join('-'), qr: null }); }
         catch { set({ status: 'error', error: 'Não consegui gerar o código. Confira o número (com DDI 55 e DDD).' }); stopSocket(); }
       } else {
-        set({ status: 'qr', qr: await QRCode.toDataURL(u.qr, { margin: 1, width: 280 }), code: null });
+        set({ status: 'qr', qr: await require('qrcode').toDataURL(u.qr, { margin: 1, width: 280 }), code: null });
       }
     }
     if (u.connection === 'open') {
@@ -194,8 +206,8 @@ function send(text, mentions = []) {
 }
 
 // Ao abrir o app: se já tinha conectado antes, reconecta sozinho.
-function autoStart() { if (hasSession()) start(null); }
+function autoStart() { if (enabled() && hasSession()) start(null); }
 
 function setFactory(f) { factory = f; }
 
-Object.assign(module.exports, { events, state, start, stop, logout, refreshGroups, setTarget, send, participants, botNumber, deviceSlot, autoStart, hasSession, setFactory });
+Object.assign(module.exports, { events, state, start, stop, logout, refreshGroups, setTarget, send, participants, botNumber, deviceSlot, autoStart, hasSession, setFactory, enabled, setEnabled });

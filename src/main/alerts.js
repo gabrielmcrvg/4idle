@@ -68,7 +68,7 @@ const hora = (d = new Date()) => `${String(d.getHours()).padStart(2, '0')}h${Str
 const num = n => Number(n).toLocaleString('pt-BR');
 
 // Dispara um alerta: histórico, notificação do Windows e (via janela do WhatsApp) mensagem no grupo.
-function emit(tipo, text, conta = null, title = 'CorollaHUB') {
+function emit(tipo, text, conta = null, title = '4Idle') {
   const c = config();
   load().historico.push({ t: new Date().toISOString(), tipo, conta, text });
   if (data.historico.length > 200) data.historico.splice(0, data.historico.length - 200);
@@ -157,8 +157,10 @@ require('./gameupdate').events.on('update', ({ versao, auto }) => {
 // Chamado para cada mensagem que o jogo recebe (ver health.js).
 function handle(a, frame) {
   if (frame.kind !== 'in' || frame.opcode !== 1 || typeof frame.data !== 'string' || !QUICK.test(frame.data)) return;
-  let j;
-  try { j = JSON.parse(frame.data); } catch { return; }
+  // o JSON é lido uma vez só, mesmo que shiny e alerts usem a mesma mensagem
+  if (!('json' in frame)) { try { frame.json = JSON.parse(frame.data); } catch { frame.json = null; } }
+  const j = frame.json;
+  if (!j) return;
   if (j.t === 'estado' && j.estado) { try { onEstado(a, j.estado); } catch {} }
   else if (j.t === 'batalha' && Array.isArray(j.ev)) {
     for (const e of j.ev) {
@@ -224,4 +226,4 @@ function setConfig(patch) {
   events.emit('change');
 }
 
-Object.assign(module.exports, { events, config, emit, handle, summary, setConfig, hora });
+Object.assign(module.exports, { events, config, emit, handle, summary, setConfig, hora, QUICK });

@@ -174,3 +174,26 @@ test('página sem resposta por 20 s vira aviso; se responder antes, nada acontec
   assert.equal(m.public, null);
   m.dispose();
 });
+
+test('mensagens que nenhum módulo lê são descartadas antes de virar evento', () => {
+  const wc = fakePage();
+  const seen = [];
+  const m = new AccountMonitor(wc, { wants: { ws: (opcode, data) => opcode === 1 && data.includes('"dexMud"'), http: url => url.endsWith('/saude') } });
+  m.on('frame', f => seen.push(f.kind === 'http' ? 'http:' + f.url : f.kind === 'in' ? f.data : f.kind));
+  wc.load();
+  const id = wc.openSocket();
+  const frame = (opcode, payloadData) => wc.debugger.emit('message', {}, 'Network.webSocketFrameReceived', { requestId: id, response: { opcode, payloadData } });
+  frame(1, '{"t":"campo","mobs":[]}');
+  assert.ok(m.lastFrame, 'mesmo descartada, a mensagem conta como atividade do jogo (/status)');
+  frame(1, '{"t":"estado","estado":{"dexMud":{}}}');
+  frame(2, 'binário');
+  const http = (requestId, url) => {
+    wc.debugger.emit('message', {}, 'Network.responseReceived', { requestId, type: 'Fetch', response: { url, status: 200, mimeType: 'application/json' } });
+    wc.debugger.emit('message', {}, 'Network.loadingFinished', { requestId, encodedDataLength: 10 });
+  };
+  http('r1', 'https://pokeidle.io/api/outra');
+  http('r2', 'https://pokeidle.io/saude');
+  assert.deepEqual(seen, ['open', '{"t":"estado","estado":{"dexMud":{}}}', 'http:https://pokeidle.io/saude']);
+  assert.equal(m.http.size, 0, 'respostas descartadas não ficam guardadas');
+  m.dispose();
+});

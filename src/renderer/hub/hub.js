@@ -5,7 +5,7 @@ if (detachedId) document.body.classList.add('detached');
 const TYPES = QUADRA_TYPES;
 const typeOf = key => TYPES[key] || TYPES.fire;
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#${name}"/></svg>`;
-const emblem = type => `<span class="emblem" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#t-${type}"/></svg></span>`;
+const emblem = type => `<span class="emblem" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="../shared/icons/types.svg#t-${type}"/></svg></span>`;
 // Estado de uma conta -> ícone + texto (online, carregando, sem conexão, fechada, travada).
 const OFFLINE = ['offline', 'disconnected', 'login'];
 function statusOf(a, online = true) {
@@ -28,6 +28,12 @@ function setLamp(el, st, text) {
   const before = el.dataset.status;
   if (before !== st.key) {
     el.dataset.status = st.key;
+    // com problema ou carregando, a luz vira o ícone do estado (o mesmo do cabeçalho da conta):
+    // dá para ver qual conta é e o que está acontecendo sem depender só da cor
+    const icon = st.key !== 'online';
+    el.classList.toggle('icon', icon);
+    el.innerHTML = icon ? ic(st.icon) : '';
+    if (!ATTENTION.includes(st.key)) el.classList.remove('pisca');   // carregando ou online não pisca
     if (before && ATTENTION.includes(st.key)) { el.classList.remove('pisca'); void el.offsetWidth; el.classList.add('pisca'); }
   }
   el.title = text;
@@ -40,43 +46,82 @@ const panels = new Map();
 const controls = new WeakMap();
 let dragId = null, total = 0, editing = null;
 
+// Aviso no topo. `fromState` = aviso que depende do estado (sem internet, extensão com erro): some sozinho
+// quando o problema acaba. Os outros (erro de um comando, login esquecido) ficam até o próximo aviso.
+function setNotice(text, fromState = false) {
+  const fb = document.querySelector('#feedback');
+  fb.textContent = text; fb.title = text; fb.dataset.notice = text;
+  fb.dataset.source = fromState ? 'state' : 'ui';
+}
+
 async function send(cmd, value) {
   const result = await window.quadra.command(cmd, value);
-  if (result?.error) document.querySelector('#feedback').textContent = result.error;
+  if (result?.error) setNotice(result.error);
+}
+
+// Menu da conta (renomear, tipo, esquecer login, voltar, zoom, som, mover…), aberto junto do elemento.
+function openMenu(id, el) {
+  const r = el.getBoundingClientRect();
+  send('tag-menu', { id, x: Math.round(r.left), y: Math.round(r.bottom) });
+}
+
+// Campo de endereço: no cabeçalho estreito ele fica escondido e abre por cima do cabeçalho.
+function openUrl(id) {
+  const panel = panels.get(id);
+  if (!panel) return;
+  const input = panel.querySelector('.url');
+  if (panel.matches('.compact, .alert')) panel.classList.add('url-open');
+  input.focus();
+  input.select();
 }
 
 function makePanel(id) {
   const panel = document.createElement('section');
   panel.className = 'panel';
   const windowButtons = detachedId
-    ? `<button class="btn tool" data-action="attach" title="Voltar para a janela principal">${ic('attach')}</button>`
-    : `<button class="btn tool expand" data-action="focus">${ic('expand')}</button><button class="btn tool" data-action="detach" title="Destacar em outra janela">${ic('detach')}</button>`;
+    ? `<button class="btn tool" data-action="attach" aria-label="Voltar para a janela principal" title="Voltar para a janela principal">${ic('attach')}</button>`
+    : `<button class="btn tool expand" data-action="focus" aria-label="Ampliar conta">${ic('expand')}</button>`;
   panel.innerHTML = `<div class="bar">
-    <strong class="tag handle" draggable="${!detachedId}">
+    <strong class="tag handle" draggable="${!detachedId}" tabindex="0" role="button" aria-haspopup="menu">
       ${detachedId ? '' : `<span class="grip">${ic('grip')}</span>`}<span class="emblem-slot"></span><span class="state" role="img"></span><span class="name"></span>
     </strong>
-    <button class="btn tool back" data-action="back" title="Voltar">${ic('back')}</button>
-    <button class="btn tool reload" data-action="reload">${ic('reload')}</button>
+    <button class="btn tool back" data-action="back" title="Voltar" aria-label="Voltar">${ic('back')}</button>
     <input class="url" aria-label="Endereço da conta" placeholder="Endereço…" spellcheck="false">
-    <span class="alert-pill" role="alert"><span class="alert-text"></span><span class="alert-time"></span>
-      <button class="btn mini" data-action="reload" title="Recarregar agora">Recarregar</button>
-      <button class="btn tool ghost" data-action="dismiss-alert" title="Dispensar aviso">${ic('close')}</button></span>
-    <span class="zoombox"><button class="btn tool" data-action="zoom-out" title="Diminuir zoom">${ic('zoom-out')}</button><span class="zoom"></span><button class="btn tool" data-action="zoom-in" title="Aumentar zoom">${ic('zoom-in')}</button></span>
+    <button class="btn tool edit-url" data-action="edit-url" title="Editar o endereço da conta" aria-label="Editar o endereço da conta">${ic('globe')}</button>
+    <span class="alert-pill"><span class="alert-text" role="alert"></span><span class="alert-time"></span>
+      <button class="btn tool ghost" data-action="dismiss-alert" title="Dispensar aviso" aria-label="Dispensar aviso">${ic('close')}</button></span>
+    <span class="zoombox"><button class="btn tool" data-action="zoom-out" title="Diminuir zoom" aria-label="Diminuir zoom">${ic('zoom-out')}</button><span class="zoom"></span><button class="btn tool" data-action="zoom-in" title="Aumentar zoom" aria-label="Aumentar zoom">${ic('zoom-in')}</button></span>
     <button class="btn tool mute" data-action="mute"></button>
-    ${windowButtons}
-    <button class="btn tool close" data-action="remove" title="Fechar esta conta (o login continua salvo)">${ic('close')}</button>
+    <div class="account-actions" role="group" aria-label="Ações da conta">
+      <button class="btn tool reload" data-action="reload" aria-label="Recarregar conta">${ic('reload')}</button>
+      ${windowButtons}
+      <button class="btn tool more" data-action="more" title="Mais ações da conta" aria-label="Mais ações da conta" aria-haspopup="menu">${ic('chev')}</button>
+    </div>
   </div><div class="drop">${ic('swap')}<span>Soltar aqui para trocar</span></div>`;
 
   panel.addEventListener('click', e => {
-    const action = e.target.closest('[data-action]')?.dataset.action;
+    const button = e.target.closest('[data-action]'), action = button?.dataset.action;
     if (!action) return;
+    if (action === 'edit-url') return openUrl(id);
+    if (action === 'more') return openMenu(id, button);
     send(action.startsWith('zoom-') ? 'zoom' : action, { id, delta: action === 'zoom-in' ? 0.1 : -0.1 });
   });
-  panel.querySelector('.url').addEventListener('keydown', e => { if (e.key === 'Enter') send('navigate', { id, url: e.target.value }); });
+  const url = panel.querySelector('.url');
+  url.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { send('navigate', { id, url: e.target.value }); if (panel.classList.contains('url-open')) url.blur(); }
+    if (e.key === 'Escape' && panel.classList.contains('url-open')) panel.querySelector('.tag').focus();
+  });
+  url.addEventListener('blur', () => panel.classList.remove('url-open'));
 
   const tag = panel.querySelector('.tag');
   tag.addEventListener('contextmenu', e => { e.preventDefault(); send('tag-menu', { id }); });
   tag.addEventListener('dblclick', e => { e.preventDefault(); startRename(id); });
+  // Pelo teclado: Tab chega no nome; Enter, Espaço ou a tecla de menu abrem o menu da conta; F2 renomeia.
+  tag.addEventListener('keydown', e => {
+    if (editing === id) return;
+    if (e.key === 'F2') { e.preventDefault(); startRename(id); }
+    else if (['Enter', ' ', 'ContextMenu'].includes(e.key) || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); openMenu(id, tag); }
+  });
 
   if (!detachedId) {
     tag.addEventListener('dragstart', e => {
@@ -117,6 +162,9 @@ function makePanel(id) {
   return panel;
 }
 
+// Clicou no jogo ou em outra janela: o endereço aberto por cima do cabeçalho fecha.
+addEventListener('blur', () => { for (const p of panels.values()) p.classList.remove('url-open'); });
+
 // ---------- Renomear direto no painel ----------
 function startRename(id) {
   const panel = panels.get(id);
@@ -152,17 +200,16 @@ function startRename(id) {
 }
 window.quadra.onUi(message => {
   if (message?.rename) startRename(message.rename);
-  if (message?.notice) { const fb = document.querySelector('#feedback'); fb.textContent = message.notice; fb.title = message.notice; fb.dataset.notice = message.notice; }
+  if (message?.editUrl) openUrl(message.editUrl);
+  if (message?.notice) setNotice(message.notice);
 });
 
 // ---------- Cabeçalho ----------
-document.querySelectorAll('[data-layout]').forEach(button => button.addEventListener('click', () => send('layout', button.dataset.layout)));
 document.querySelector('#reload-all').addEventListener('click', () => send('reload-all'));
 document.querySelector('#pokedex').addEventListener('click', () => send('pokedex'));
-document.querySelector('#chatgpt').addEventListener('click', () => send('chat'));
 document.querySelector('#help').addEventListener('click', () => send('app-menu'));
-document.querySelector('#extensions').addEventListener('click', () => send('extensions'));
-document.querySelector('#alerts').addEventListener('click', () => send('alerts'));
+// Engrenagem: abre a janela Configurações (com extensão em erro, já na aba Extensões).
+document.querySelector('#settings').addEventListener('click', e => send('settings', e.currentTarget.classList.contains('warn') ? 'extensoes' : undefined));
 document.querySelector('#auto-reload').addEventListener('click', () => send('auto-reload'));
 document.querySelector('#more').addEventListener('click', () => send('count', total + 1));
 document.querySelector('#fewer').addEventListener('click', () => send('count', total - 1));
@@ -200,9 +247,9 @@ function showAlert(panel, alert) {
   const text = panel.querySelector('.alert-text'), time = panel.querySelector('.alert-time');
   const had = panel.classList.contains('alert');
   panel.classList.toggle('alert', Boolean(alert));
-  if (!alert) { retries.delete(panel); return; }
+  if (!alert) { text.textContent = ''; retries.delete(panel); return; }
   if (!had) { panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash'); }
-  text.textContent = alert.message;
+  if (text.textContent !== alert.message) text.textContent = alert.message;
   if (alert.retryAt) {
     retries.set(panel, alert.retryAt);
     if (!ticker) ticker = setInterval(tick, 1000);
@@ -260,24 +307,27 @@ window.quadra.onState(state => {
   toolbar(state);
   if (!state.detachedWindow) {
     total = state.total;
-    document.querySelectorAll('[data-layout]').forEach(button => {
-      const on = button.dataset.layout === state.mode;
-      button.classList.toggle('active', on);
-      button.setAttribute('aria-pressed', on);
-    });
     document.querySelector('#total').textContent = state.total;
     document.querySelector('#fewer').disabled = state.total <= 1;
     document.querySelector('#more').disabled = state.total >= state.max;
     const list = document.querySelector('#detached-list');
     const key = state.detached.map(a => `${a.id}:${a.label}:${a.type}`).join();
     if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(...state.detached.map(chip)); }
-    const feedback = document.querySelector('#feedback'), ext = state.extensions || [], bad = state.extensionErrors || [];
+    const feedback = document.querySelector('#feedback'), bad = state.extensionErrors || [];
     const notice = state.online === false ? 'Sem internet — as contas recarregam quando a conexão voltar'
-      : bad.length ? `Extensão com erro — ${bad[0]}` : ext.length ? `Extensão ativa: ${ext.join(', ')}` : '';
-    if (notice && feedback.dataset.notice !== notice) { feedback.dataset.notice = notice; feedback.textContent = notice; feedback.title = notice; }
+      : bad.length ? `Extensão com erro — ${bad[0]}` : '';
+    if (notice && feedback.dataset.notice !== notice) setNotice(notice, true);
+    // o problema acabou (internet voltou, extensão corrigida): o aviso antigo some
+    else if (!notice && feedback.dataset.source === 'state') setNotice('', true);
     feedback.classList.toggle('bad', state.online === false || bad.length > 0);
+    // cada estado também no seu indicador (o texto do topo some em janelas estreitas):
+    // sem internet já aparece nas luzes; extensão com erro aparece na engrenagem (que abre na aba Extensões)
+    const gear = document.querySelector('#settings');
+    gear.classList.toggle('warn', bad.length > 0);
+    gear.title = bad.length ? `Extensão com erro: ${bad.join(' · ')} — clique para ver em Configurações › Extensões` : 'Configurações: geral, alertas, extensões, WhatsApp, atalhos';
+    gear.setAttribute('aria-label', bad.length ? 'Configurações — uma extensão está com erro' : 'Configurações');
   } else {
-    document.title = `CorollaHUB • ${state.panels[0]?.label ?? ''}`;
+    document.title = `4Idle • ${state.panels[0]?.label ?? ''}`;
   }
 
   const ids = new Set(state.panels.map(a => a.id));
@@ -310,8 +360,9 @@ window.quadra.onState(state => {
     panel.dataset.label = a.label;
     const name = refs.name;
     if (name.textContent !== a.label) name.textContent = a.label;
-    const tagTitle = `${a.label} • ${typeOf(a.type).name}\nDuplo clique: renomear • Clique direito: tipo e esquecer login` + (detachedId ? '' : '\nArraste para trocar de lugar, ou para fora da janela para destacar');
+    const tagTitle = `${a.label} • ${typeOf(a.type).name}\nDuplo clique ou F2: renomear • Clique direito ou Enter: menu da conta` + (detachedId ? '' : '\nArraste para trocar de lugar, ou para fora da janela para destacar');
     refs.tag.title = tagTitle;
+    refs.tag.setAttribute('aria-label', a.label + ' — ' + refs.state.getAttribute('aria-label'));
 
     const input = refs.url;
     if (document.activeElement !== input && input.value !== a.url) input.value = a.url;
@@ -319,14 +370,16 @@ window.quadra.onState(state => {
     if (refs.zoom.textContent !== zoom) refs.zoom.textContent = zoom;
     const mute = refs.mute;
     if (mute.dataset.muted !== String(a.muted)) { mute.dataset.muted = a.muted; mute.innerHTML = ic(a.muted ? 'muted' : 'sound'); }
+    mute.setAttribute('aria-label', a.muted ? 'Ativar som da conta' : 'Silenciar conta');
     mute.title = `${a.muted ? 'Ativar' : 'Silenciar'} áudio (Ctrl+M na conta ativa)`;
     const expand = refs.expand;
     if (expand) {
       const focused = state.focus === a.id;
       if (expand.dataset.on !== String(focused)) { expand.dataset.on = focused; expand.innerHTML = ic(focused ? 'restore' : 'expand'); expand.classList.toggle('active', focused); }
+      expand.setAttribute('aria-label', focused ? 'Restaurar conta' : 'Ampliar conta');
       expand.title = `${focused ? 'Restaurar' : 'Ampliar'} (Ctrl+${a.slot})`;
     }
-    panel.querySelector('.bar > .reload').title = a.loading ? 'Carregando…' : 'Recarregar (F5)';
+    panel.querySelector('.account-actions .reload').title = a.loading ? 'Carregando…' : 'Recarregar (F5)';
     showAlert(panel, a.alert);
   }
 });

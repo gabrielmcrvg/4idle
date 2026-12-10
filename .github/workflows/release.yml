@@ -1,4 +1,4 @@
-# Gera o instalador e a versão portátil do CorollaHUB para Windows.
+# Gera o instalador e a versão portátil do 4Idle para Windows.
 # Como usar: crie uma tag de versão (ex.: v1.0.1) e envie para o GitHub:
 #   git tag v1.0.1
 #   git push origin v1.0.1
@@ -50,5 +50,5 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
-          name: CorollaHUB-windows
+          name: 4Idle-windows
           path: dist/*.exe

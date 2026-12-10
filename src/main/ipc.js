@@ -1,14 +1,18 @@
 // Comandos que as páginas mandam ao processo principal (via preload).
-const { app, BrowserWindow, ipcMain } = require('electron');
-const { ctx, MODES, alive } = require('./context');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const fs = require('node:fs');
+const { ctx, alive } = require('./context');
 const { TYPE_KEYS, save } = require('./config');
 const { layout, MAX } = require('./layout');
 const accounts = require('./accounts');
-const chat = require('./windows/chat');
 const dex = require('./windows/pokedex');
+const settings = require('./windows/settings');
 const extWindow = require('./windows/extensions');
 const waWindow = require('./windows/whatsapp');
 const alertsWindow = require('./windows/alerts');
+const extensions = require('./extensions/catalog');
+const recorder = require('./recorder');
+const gameupdate = require('./gameupdate');
 const menus = require('./menus');
 const ui = require('./main-window');
 
@@ -16,26 +20,48 @@ function isTrusted(event) {
   const sender = event.sender;
   if (event.senderFrame !== sender.mainFrame) return false;
   if (alive(ctx.win) && sender === ctx.win.webContents) return true;
-  if (extWindow.owns(sender) || dex.owns(sender) || waWindow.owns(sender) || alertsWindow.owns(sender)) return true;
+  if (settings.owns(sender) || dex.owns(sender)) return true;
   return [...ctx.detached.values()].some(dw => alive(dw) && dw.webContents === sender);
+}
+
+// Recarga automática: o mesmo liga/desliga no botão do HUB e na aba Geral.
+function setAutoReload(on) {
+  ctx.config.autoReload = on;
+  for (const m of ctx.monitors.values()) m.setAuto(on);
+  save(); ui.state(); settings.publishGeneral();
+}
+
+// Comandos da janela Configurações: cada aba fala com o seu módulo.
+async function settingsCommand(cmd, value, owner) {
+  if (cmd === 'ready') { settings.publishGeneral(); alertsWindow.command('ready'); waWindow.push(); return; }
+  if (cmd === 'tab') { settings.remember(String(value)); return; }
+  if (cmd === 'geral-auto-reload') { setAutoReload(Boolean(value)); return; }
+  if (cmd === 'geral-autoupdate') { gameupdate.setEnabled(Boolean(value)); settings.publishGeneral(); return; }
+  if (cmd === 'geral-record') { if (value) recorder.start(); else recorder.stop(); settings.publishGeneral(); return; }
+  if (cmd === 'open-folder') {
+    if (value === 'dados') shell.openPath(app.getPath('userData'));
+    if (value === 'extensoes') shell.openPath(extensions.ensureExtDir());
+    if (value === 'gravacoes') { fs.mkdirSync(recorder.folder(), { recursive: true }); shell.openPath(recorder.folder()); }
+    return;
+  }
+  if (cmd.startsWith('ext-') || cmd === 'reload-all') return extWindow.extCommand(cmd, value, owner);
+  if (cmd.startsWith('wa-')) return waWindow.waCommand(cmd, value, owner);
+  if (cmd.startsWith('alerts-') || cmd === 'shiny-set') return alertsWindow.command(cmd, value);
+  return { error: 'Comando desconhecido.' };
 }
 
 ipcMain.handle('command', async (event, cmd, value) => {
   if (!isTrusted(event)) return { error: 'Acesso negado' };
+  if (typeof cmd !== 'string') return { error: 'Comando inválido' };
   try {
-    if (extWindow.owns(event.sender)) return await extWindow.extCommand(cmd, value, BrowserWindow.fromWebContents(event.sender));
-    if (waWindow.owns(event.sender)) return await waWindow.waCommand(cmd, value);
-    if (alertsWindow.owns(event.sender)) return alertsWindow.command(cmd, value);
+    if (settings.owns(event.sender)) return await settingsCommand(cmd, value, BrowserWindow.fromWebContents(event.sender));
     if (dex.owns(event.sender)) { if (cmd === 'pokedex-hide') dex.hidePokedex(); return; }
     if (cmd === 'ready') { ui.arrange(); return; }
-    if (cmd === 'chat') { chat.openChat(); return; }
-    if (cmd === 'layout' && MODES.includes(value)) { ctx.config.mode = value; ctx.focus = null; ui.arrange(); save(); return; }
     if (cmd === 'reload-all') { accounts.reloadAll(); return; }
     if (cmd === 'pokedex') { dex.togglePokedex(BrowserWindow.fromWebContents(event.sender)); return; }
     if (cmd === 'app-menu') { menus.appMenu(event.sender); return; }
-    if (cmd === 'extensions') { extWindow.openExtensions(); return; }
-    if (cmd === 'alerts') { alertsWindow.openAlerts(); return; }
-    if (cmd === 'auto-reload') { ctx.config.autoReload = !ctx.config.autoReload; for (const m of ctx.monitors.values()) m.setAuto(ctx.config.autoReload); save(); ui.state(); return; }
+    if (cmd === 'settings') { settings.openSettings(typeof value === 'string' ? value : undefined); return; }
+    if (cmd === 'auto-reload') { setAutoReload(!ctx.config.autoReload); return; }
     if (cmd === 'drag-start' || cmd === 'drag-end') { ctx.dragging = cmd === 'drag-start'; ui.arrange(); return; }
     if (cmd === 'count') {
       const n = Number(value);
@@ -58,7 +84,7 @@ ipcMain.handle('command', async (event, cmd, value) => {
     if (cmd === 'attach' && ctx.detached.has(id)) ctx.detached.get(id).close();
     if (cmd === 'navigate') { const url = accounts.safeURL(value.url); ctx.monitors.get(id)?.manual(); accounts.navigate(id, url); }
     if (cmd === 'dismiss-alert') ctx.monitors.get(id)?.dismiss();
-    if (cmd === 'tag-menu') menus.tagMenu(a, event.sender);
+    if (cmd === 'tag-menu') menus.tagMenu(a, event.sender, { x: Number(value.x), y: Number(value.y) });
     if (cmd === 'forget-login') accounts.forgetLogin(a, BrowserWindow.fromWebContents(event.sender));
     if (cmd === 'rename') accounts.rename(a, value.name);
     if (cmd === 'set-type' && TYPE_KEYS.includes(value.type)) a.type = value.type;

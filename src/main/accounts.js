@@ -50,7 +50,7 @@ function createView(a) {
   wc.setZoomFactor(a.zoom);
   wc.setWindowOpenHandler(({ url }) => {
     try { safeURL(url); } catch { return { action: 'deny' }; }
-    return { action: 'allow', overrideBrowserWindowOptions: { title: `CorollaHUB • Conta ${id}`, icon, autoHideMenuBar: true, webPreferences: { ...secured, partition } } };
+    return { action: 'allow', overrideBrowserWindowOptions: { title: `4Idle • Conta ${id}`, icon, autoHideMenuBar: true, webPreferences: { ...secured, partition } } };
   });
   wc.on('will-navigate', (event, url) => { try { safeURL(url); } catch { event.preventDefault(); } });
   wc.on('did-start-loading', () => { a.loading = true; ui.state(); });
@@ -90,7 +90,7 @@ function reloadAll() { for (const a of ctx.config.accounts) reloadAccount(a); }
 function rename(a, name) {
   a.name = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
   const dw = ctx.detached.get(a.id);
-  if (alive(dw)) dw.setTitle(`CorollaHUB • ${label(a)}`);
+  if (alive(dw)) dw.setTitle(`4Idle • ${label(a)}`);
 }
 
 // Apaga tudo o que a sessão desta conta guardou (cookies, dados de sites, cache), para entrar com outro login.
@@ -163,7 +163,7 @@ function detach(id, at) {
   const dw = new BrowserWindow({
     ...windowChrome(),
     ...(bounds || { width: 960, height: 720 }), minWidth: 420, minHeight: 300, backgroundColor: BG, icon,
-    title: `CorollaHUB • ${label(a)}`, autoHideMenuBar: true, webPreferences: { ...secured, preload },
+    title: `4Idle • ${label(a)}`, autoHideMenuBar: true, webPreferences: { ...secured, preload },
   });
   dw.webContents.on('before-input-event', (event, input) => { if (keys.shortcut(input, id)) event.preventDefault(); });
   dw.on('page-title-updated', event => event.preventDefault());

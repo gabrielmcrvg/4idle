@@ -4,7 +4,6 @@ const { ctx, paths, BG, secured, alive, onScreen, ownerWindow, sameDisplay, fitO
 const { save, saveSoon } = require('../config');
 const icon = paths.icon, preload = paths.preload;
 const accounts = require('../accounts');
-const chat = require('./chat');
 const ui = require('../main-window');
 
 let pokedex = null;
@@ -33,7 +32,7 @@ function createPokedex(owner = ctx.win) {
   pokedex = new BrowserWindow({
     // a posição salva só vale se estiver no mesmo monitor da janela dona
     ...(onScreen(saved) && sameDisplay(saved, owner) ? saved : dexCorner(owner)), frame: false, parent: owner, skipTaskbar: true, maximizable: false, fullscreenable: false,
-    minWidth: 640, minHeight: 420, backgroundColor: BG, icon, title: 'CorollaHUB • Pokédex',
+    minWidth: 640, minHeight: 420, backgroundColor: BG, icon, title: '4Idle • Pokédex',
     webPreferences: { ...secured, preload },
   });
   pokedex.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -42,7 +41,6 @@ function createPokedex(owner = ctx.win) {
     if (input.type !== 'keyDown' || input.isAutoRepeat) return;
     const k = (input.key || '').toLowerCase(), ctrl = input.control || input.meta;
     if (ctrl && !input.alt && !input.shift && k === 'p') { event.preventDefault(); togglePokedex(parentOf()); }
-    if (ctrl && !input.alt && !input.shift && k === 'g') { event.preventDefault(); chat.openChat(); }
   });
   pokedex.on('page-title-updated', event => event.preventDefault());
   pokedex.on('move', rememberPokedex);

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"><title>4Idle • Configurações</title><link rel="stylesheet" href="../shared/theme.css"><link rel="stylesheet" href="../shared/window.css"><link rel="stylesheet" href="settings.css"><link rel="stylesheet" href="alerts.css"><link rel="stylesheet" href="whatsapp.css"><link rel="stylesheet" href="extensions.css"></head>
+<body class="win">
+<header class="win-top cfg-top">
+  <div class="win-title"><img src="../shared/img/simbolo.svg" alt="" width="20" height="20" draggable="false"><h1>Configurações</h1></div>
+</header>
+<div class="cfg">
+  <nav class="cfg-nav" role="tablist" aria-label="Seções das configurações" aria-orientation="vertical">
+    <button class="cfg-item" role="tab" id="tab-geral" data-tab="geral" aria-controls="aba-geral" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/extra.svg#gear"/></svg><span>Geral</span></button>
+    <button class="cfg-item" role="tab" id="tab-alertas" data-tab="alertas" aria-controls="aba-alertas" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell"/></svg><span>Alertas</span></button>
+    <button class="cfg-item" role="tab" id="tab-extensoes" data-tab="extensoes" aria-controls="aba-extensoes" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#puzzle"/></svg><span>Extensões</span></button>
+    <button class="cfg-item" role="tab" id="tab-whatsapp" data-tab="whatsapp" aria-controls="aba-whatsapp" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#send"/></svg><span>WhatsApp</span></button>
+    <button class="cfg-item" role="tab" id="tab-atalhos" data-tab="atalhos" aria-controls="aba-atalhos" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#keys"/></svg><span>Atalhos</span></button>
+    <button class="cfg-item" role="tab" id="tab-avancado" data-tab="avancado" aria-controls="aba-avancado" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#command"/></svg><span>Avançado</span></button>
+    <button class="cfg-item" role="tab" id="tab-sobre" data-tab="sobre" aria-controls="aba-sobre" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#star"/></svg><span>Sobre</span></button>
+  </nav>
+
+  <main class="win-body cfg-body" id="content">
+
+    <!-- ===================== Geral ===================== -->
+    <section class="cfg-tab" id="aba-geral" role="tabpanel" aria-labelledby="tab-geral" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">Geral</h2><p class="tab-sub">Recarga das contas e atualização do jogo</p></div>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#pulse"/></svg>Recarga</h3>
+        <div class="opts one">
+          <label><input type="checkbox" id="g-auto-reload"> <span><b>Recarga automática</b><small>Quando uma conta cair, travar ou desconectar, ela é recarregada sozinha (10 s, 30 s, 1 min, 2 min e 5 min, depois pausa). É o mesmo botão “Auto-recarga” do topo do HUB.</small></span></label>
+          <label><input type="checkbox" id="g-autoupdate"> <span><b>Atualizar o jogo sozinho</b><small>Quando o jogo lança uma versão nova, o HUB recarrega as contas, uma de cada vez. Desligado, ele só avisa.</small></span></label>
+        </div>
+        <div class="row"><button class="btn ghost" id="g-reload-all"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#reload"/></svg><span>Recarregar todas as contas agora</span></button></div>
+      </section>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#columns"/></svg>Contas</h3>
+        <p>As contas ficam lado a lado, em colunas. Use <b>−</b> e <b>+</b> no topo do HUB para escolher quantas ficam abertas (1 a 4). Arraste o nome de uma conta para trocar de lugar ou para fora da janela para destacar.</p>
+      </section>
+    </section>
+
+    <!-- ===================== Alertas ===================== -->
+    <section class="cfg-tab" id="aba-alertas" role="tabpanel" aria-labelledby="tab-alertas" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">Alertas</h2><p class="tab-sub">Shinies, drops raros e estoque das suas contas</p>
+        <div class="win-status" role="status"><span id="st-wa"><i class="lamp"></i><span></span></span><span id="st-win"><i class="lamp"></i><span></span></span></div></div>
+      <div class="tabs" role="tablist" aria-label="Partes da aba Alertas" data-group="alertas">
+        <button class="tab on" role="tab" id="sub-resumo" data-tab="resumo" aria-selected="true" aria-controls="pane-resumo" tabindex="0" title="Resumo e histórico" aria-label="Resumo e histórico"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#history"/></svg><span>Resumo e histórico</span></button>
+        <button class="tab" role="tab" id="sub-regras" data-tab="regras" aria-selected="false" aria-controls="pane-regras" tabindex="-1" title="Regras de alerta" aria-label="Regras de alerta"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell"/></svg><span>Regras de alerta</span></button>
+      </div>
+
+      <div class="pane" id="pane-resumo" role="tabpanel" aria-labelledby="sub-resumo" data-pane="resumo">
+        <div class="latest" id="latest" aria-live="polite"><i class="lamp"></i><b></b><time></time><small></small></div>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#backpack"/></svg>Estoque das contas</h3>
+          <p>Últimos números que o jogo mandou. Em âmbar, abaixo do limite escolhido nas regras.</p>
+          <table class="al-table"><thead><tr><th>Conta</th><th>Ultra Ball</th><th>Potes</th><th>Revives</th></tr></thead><tbody id="stock"></tbody></table>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#gem"/></svg>Itens raros</h3>
+          <p>Últimas quantidades recebidas da mochila. Frag. = fragmento; — indica que a leitura ainda está pendente.</p>
+          <div class="al-rare-table" role="region" aria-label="Quantidades de itens raros por conta" tabindex="0">
+            <table class="al-table" aria-label="Estoque de itens raros">
+              <thead><tr id="rare-head"></tr></thead>
+              <tbody id="rare-stock"></tbody>
+              <tfoot><tr id="rare-total"></tr></tfoot>
+            </table>
+          </div>
+          <p class="al-hint" id="rare-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#sparkles"/></svg>Shinies</h3>
+          <p class="al-hint">Os números contam o que o HUB viu. Para incluir shinies de antes, é só digitar o valor certo na tabela.</p>
+          <table class="al-table"><thead><tr><th>Conta</th><th>Vistos</th><th>Capturados</th></tr></thead><tbody id="shinies"></tbody>
+            <tfoot><tr><th>Total</th><th id="tot-v">0</th><th id="tot-c">0</th></tr></tfoot></table>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#history"/></svg>Últimos alertas</h3>
+          <div id="log" class="al-log"></div>
+        </section>
+      </div>
+
+      <div class="pane" id="pane-regras" role="tabpanel" aria-labelledby="sub-regras" data-pane="regras" hidden>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#send"/></svg>Onde avisar</h3>
+          <div class="opts">
+            <label><input type="checkbox" data-flag="whatsapp"> Grupo do WhatsApp</label>
+            <label><input type="checkbox" data-flag="windows"> Notificação do Windows</label>
+            <label><input type="checkbox" data-flag="comandos"> Responder comandos no grupo</label>
+          </div>
+          <p class="al-wa" id="wa-status"></p>
+          <p class="al-hint">Comandos: <b>/estoque</b>, <b>/ultra</b>, <b>/potes</b>, <b>/revives</b>, <b>/shinies</b>, <b>/status</b>, <b>/tutorial</b> (como um amigo liga o HUB dele ao bot) e <b>/ajuda</b>. Cada HUB conectado responde com as contas dele.</p>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#user"/></svg>Quem marcar no grupo</h3>
+          <p>Os alertas de cada conta marcam a pessoa escolhida (ela recebe a notificação de menção). No HUB de um amigo, ele escolhe ele mesmo para as contas dele.</p>
+          <div id="tags" class="al-rows"></div>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#backpack"/></svg>Estoque baixo</h3>
+          <p>Avisa uma vez quando uma conta fica abaixo do limite e de novo só depois de repor. Potes e revives são somados: tanto faz o tipo que cada um compra.</p>
+          <div class="al-rows">
+            <label class="al-row"><input type="checkbox" data-group="ultra"> <span>Ultra Ball</span> <small>abaixo de</small> <input type="number" min="0" step="1" data-min="ultra"></label>
+            <label class="al-row"><input type="checkbox" data-group="potes"> <span>Potes (todos os tipos)</span> <small>abaixo de</small> <input type="number" min="0" step="1" data-min="potes"></label>
+            <label class="al-row"><input type="checkbox" data-group="revives"> <span>Revives (todos os tipos)</span> <small>abaixo de</small> <input type="number" min="0" step="1" data-min="revives"></label>
+          </div>
+          <details class="al-items"><summary>Quais itens contam como pote e revive</summary>
+            <p>O jogo só manda o número de cada item. Os potes entram sozinhos quando curam um pokémon na batalha; o revive você marca aqui (confira na mochila pela quantidade).</p>
+            <div id="items"></div>
+          </details>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#medal"/></svg>Pokémon bom</h3>
+          <label class="al-row"><input type="checkbox" data-group="nota"> <span>Capturou pokémon com nota</span> <small>a partir de</small> <input type="number" min="0" max="10" step="0.1" data-min="nota"> <small>/ 10</small></label>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#package"/></svg>Itens dropados</h3>
+          <label class="al-row"><input type="checkbox" id="drops-on"> <span>Avisar quando cair um item selecionado</span></label>
+          <div class="opts" id="drop-types"></div>
+          <p class="al-hint">Mostra a conta, o item, a quantidade e o horário. Usa os destinos e a pessoa marcada configurados acima.</p>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#sparkles"/></svg>Shiny</h3>
+          <div class="opts">
+            <label><input type="checkbox" data-flag="shinyVisto"> Apareceu</label>
+            <label><input type="checkbox" data-flag="shinyCaptura"> Capturado</label>
+            <label><input type="checkbox" data-flag="shinyFuga"> Fugiu</label>
+          </div>
+        </section>
+        <section class="sec">
+          <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#game-update"/></svg>Atualização do jogo</h3>
+          <div class="opts"><label><input type="checkbox" data-flag="atualizacao"> Avisar quando sair versão nova</label></div>
+          <p class="al-hint">Com mais de um HUB conectado ao bot, deixe este alerta ligado em só um deles para o grupo não receber repetido. Recarregar as contas sozinho fica em <button class="linkbtn inline" data-go="geral">Geral</button>.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== Extensões ===================== -->
+    <section class="cfg-tab" id="aba-extensoes" role="tabpanel" aria-labelledby="tab-extensoes" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">Extensões</h2><p class="tab-sub">Instaladas uma vez, valem para <b id="acc-count">todas as</b> contas</p>
+        <div class="win-status" role="status"><span id="ext-status"><i class="lamp"></i><span>Lendo as extensões…</span></span></div></div>
+      <section class="sec installed" aria-label="Extensões instaladas">
+        <div class="sec-head"><h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#puzzle"/></svg>Instaladas</h3><button class="linkbtn" id="open-folder"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#folder"/></svg><span>Abrir pasta</span></button></div>
+        <div id="installed" class="xlist"></div>
+      </section>
+      <section class="sec install" aria-label="Instalar extensão">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#plus"/></svg>Instalar extensão</h3>
+        <div class="tabs" role="tablist" aria-label="De onde instalar" data-group="extensoes">
+          <button class="tab on" role="tab" id="tab-browser" data-tab="browser" aria-selected="true" aria-controls="pane-browser" tabindex="0" aria-label="Do navegador" title="Do navegador"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#browser"/></svg><span>Do navegador</span></button>
+          <button class="tab" role="tab" id="tab-store" data-tab="store" aria-selected="false" aria-controls="pane-store" tabindex="-1" aria-label="Chrome Web Store" title="Chrome Web Store"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#store"/></svg><span>Chrome Web Store</span></button>
+          <button class="tab" role="tab" id="tab-file" data-tab="file" aria-selected="false" aria-controls="pane-file" tabindex="-1" aria-label="Pasta ou arquivo" title="Pasta ou arquivo"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#folder"/></svg><span>Pasta ou arquivo</span></button>
+        </div>
+        <div class="pane" id="pane-browser" role="tabpanel" aria-labelledby="tab-browser" data-pane="browser">
+          <p>Procura as extensões que já estão no <b>Brave</b>, <b>Chrome</b>, <b>Edge</b> ou <b>Vivaldi</b> deste PC e instala no 4Idle.</p>
+          <button class="btn primary" id="scan"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#search"/></svg><span>Procurar extensões no navegador</span></button>
+          <div class="xlist scan-list" id="scan-list"></div>
+        </div>
+        <div class="pane" id="pane-store" role="tabpanel" aria-labelledby="tab-store" data-pane="store" hidden>
+          <p>Cole o link da página da extensão na Chrome Web Store (ex.: <code>chromewebstore.google.com/detail/…</code>).</p>
+          <form class="row" id="store-form"><input class="field" id="store-link" aria-label="Link da Chrome Web Store" placeholder="https://chromewebstore.google.com/detail/…" spellcheck="false" autocomplete="off"><button class="btn primary"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#store"/></svg><span>Instalar</span></button></form>
+        </div>
+        <div class="pane" id="pane-file" role="tabpanel" aria-labelledby="tab-file" data-pane="file" hidden>
+          <p>Para extensões que você já tem no computador: a pasta descompactada (com <code>manifest.json</code>) ou um arquivo <code>.crx</code>/<code>.zip</code>.</p>
+          <div class="row"><button class="btn ghost" id="pick-folder"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#folder"/></svg><span>Escolher pasta…</span></button><button class="btn ghost" id="pick-file"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#file"/></svg><span>Escolher arquivo .crx/.zip…</span></button></div>
+        </div>
+      </section>
+      <div class="ext-notice" id="notice" role="status" hidden><i class="lamp"></i><span id="notice-text"></span><button class="btn primary" id="reload-all"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#reload"/></svg><span>Recarregar todas as contas</span></button></div>
+    </section>
+
+    <!-- ===================== WhatsApp ===================== -->
+    <section class="cfg-tab" id="aba-whatsapp" role="tabpanel" aria-labelledby="tab-whatsapp" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">WhatsApp</h2><p class="tab-sub">O HUB entra no número do bot como aparelho conectado</p>
+        <div class="win-status" role="status"><span class="wa-status" id="wa-state"><i class="lamp"></i><span id="wa-state-text">Desconectado</span></span></div></div>
+      <section class="sec" aria-label="Ligar ou desligar o bot">
+        <div class="opts"><label><input type="checkbox" id="enabled"> <b>Ativar bot do WhatsApp</b></label></div>
+        <p class="note bad" id="off-note" hidden>Bot desligado: o HUB não conecta ao WhatsApp, os alertas saem só como notificação do Windows e os comandos do grupo não respondem. A conexão salva continua guardada: ao ativar de novo, volta sem escanear o QR.</p>
+      </section>
+      <section class="sec" id="conn-card" aria-label="Conexão">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#qr"/></svg>Conexão</h3>
+        <div data-view="off">
+          <p><b>Use o número do bot, não o seu WhatsApp.</b> O QR code é só para quem está com o celular do bot na mão (Aparelhos conectados → Conectar um aparelho). Os amigos usam o código de 8 letras logo abaixo, com o número do bot.</p>
+          <div class="row"><button class="btn primary" id="qr-btn"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#qr"/></svg><span>Conectar com QR code</span></button></div>
+          <p class="or">Se o celular do bot estiver longe, conecte com um código de 8 letras:</p>
+          <form id="code-form"><label for="phone">Número do bot</label><div class="row"><input class="field" id="phone" placeholder="Ex.: 55 11 91234-5678" inputmode="tel" autocomplete="off" spellcheck="false"><button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#key"/></svg><span>Gerar código</span></button></div></form>
+        </div>
+        <div data-view="connecting" hidden><p class="wa-wait">Conectando ao WhatsApp…</p><button class="btn ghost" data-cancel><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#close"/></svg><span>Cancelar</span></button></div>
+        <div data-view="qr" hidden>
+          <div class="wa-pair"><img id="qr" alt="QR code para conectar"><ol><li>Abra o WhatsApp no celular <b>do bot</b>.</li><li>Toque em <b>Aparelhos conectados → Conectar um aparelho</b>.</li><li>Aponte a câmera para este código.</li></ol></div>
+          <button class="btn ghost" data-cancel><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#close"/></svg><span>Cancelar</span></button>
+        </div>
+        <div data-view="code" hidden>
+          <div class="wa-pair"><b class="wa-code" id="code">----</b><ol><li>No celular do bot: <b>Aparelhos conectados → Conectar um aparelho</b>.</li><li>Toque em <b>Conectar com número de telefone</b>.</li><li>Digite este código. Ele vence em poucos minutos.</li></ol></div>
+          <button class="btn ghost" data-cancel><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#close"/></svg><span>Cancelar</span></button>
+        </div>
+        <div data-view="online" hidden>
+          <div class="wa-online"><i class="lamp"></i><div><small>Conectado no número</small><b id="me">—</b></div></div>
+          <p>Os alertas saem por este número.</p>
+          <button class="btn ghost danger" id="logout"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#close"/></svg><span>Desconectar este HUB</span></button>
+        </div>
+        <p class="note bad" id="wa-error" hidden></p>
+      </section>
+      <section class="sec" id="group-card" aria-label="Grupo dos alertas" hidden>
+        <div class="sec-head"><h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#users"/></svg>Grupo dos alertas</h3><button class="linkbtn" id="refresh"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#reload"/></svg><span>Atualizar lista</span></button></div>
+        <p>Crie no WhatsApp um grupo com o número do bot e as pessoas que vão receber os alertas, depois escolha ele aqui.</p>
+        <div class="row"><select class="field" id="group" aria-label="Grupo dos alertas"></select><button class="btn primary" id="test"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#send"/></svg><span>Mandar teste</span></button></div>
+        <p class="wa-feedback" id="wa-msg" hidden></p>
+      </section>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell"/></svg>O que avisar</h3>
+        <p>Shiny, estoque, pokémon bom, itens dropados e atualização do jogo ficam na aba <b>Alertas</b>.</p>
+        <button class="btn ghost" data-go="alertas" data-sub="regras"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell"/></svg><span>Abrir as regras de alerta</span></button>
+      </section>
+    </section>
+
+    <!-- ===================== Atalhos ===================== -->
+    <section class="cfg-tab" id="aba-atalhos" role="tabpanel" aria-labelledby="tab-atalhos" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">Atalhos</h2><p class="tab-sub">Valem com o foco no jogo, no HUB ou numa conta destacada</p></div>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#keys"/></svg>Teclado</h3>
+        <table class="al-table keys"><thead><tr><th>Atalho</th><th>O que faz</th></tr></thead><tbody>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>4</kbd></td><td>Amplia ou restaura a conta (ou traz a janela destacada)</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Volta para todas as contas</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Liga ou desliga o som da conta ativa</td></tr>
+          <tr><td><kbd>F5</kbd></td><td>Recarrega a conta ativa</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>F5</kbd></td><td>Recarrega todas as contas</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Abre ou fecha a Pokédex</td></tr>
+        </tbody></table>
+      </section>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#user"/></svg>Nome da conta</h3>
+        <table class="al-table keys"><thead><tr><th>Ação</th><th>O que faz</th></tr></thead><tbody>
+          <tr><td>Duplo clique ou <kbd>F2</kbd></td><td>Renomeia a conta</td></tr>
+          <tr><td>Clique direito ou <kbd>Enter</kbd></td><td>Abre o menu da conta: tipo, zoom, som, mover, esquecer login</td></tr>
+          <tr><td>Arrastar o nome</td><td>Troca de lugar com outra conta, ou destaca numa janela própria se soltar fora</td></tr>
+        </tbody></table>
+      </section>
+    </section>
+
+    <!-- ===================== Avançado ===================== -->
+    <section class="cfg-tab" id="aba-avancado" role="tabpanel" aria-labelledby="tab-avancado" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">Avançado</h2><p class="tab-sub">Pastas do app e ferramentas de diagnóstico</p></div>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#folder"/></svg>Pastas</h3>
+        <p>Logins, preferências, extensões, conexão do bot e contadores ficam na pasta de dados. Trocar ou atualizar o app não apaga nada.</p>
+        <div class="row"><button class="btn ghost" data-folder="dados"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#folder"/></svg><span>Abrir pasta de dados</span></button><button class="btn ghost" data-folder="extensoes"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#puzzle"/></svg><span>Abrir pasta de extensões</span></button></div>
+      </section>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#file"/></svg>Gravar mensagens do jogo</h3>
+        <p>Guarda em arquivo as mensagens que o jogo recebe, para investigar um alerta que não chegou. Deixe desligado no dia a dia: o arquivo cresce rápido.</p>
+        <div class="opts one"><label><input type="checkbox" id="a-record"> Gravar mensagens do jogo</label></div>
+        <div class="row"><button class="btn ghost" data-folder="gravacoes"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#folder"/></svg><span>Abrir pasta de gravações</span></button></div>
+      </section>
+    </section>
+
+    <!-- ===================== Sobre ===================== -->
+    <section class="cfg-tab" id="aba-sobre" role="tabpanel" aria-labelledby="tab-sobre" tabindex="0" hidden>
+      <div class="tab-head"><h2 class="tab-title">Sobre</h2><p class="tab-sub">Várias contas em uma janela</p></div>
+      <section class="sec">
+        <h3><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#star"/></svg>4Idle <span id="s-version"></span></h3>
+        <p id="s-engine"></p>
+        <p>O HUB só lê o que o jogo já recebe: não clica, não joga e não manda nada ao servidor do jogo.</p>
+        <p>Dados e imagens da Pokédex: PokéAPI. Pokémon e PokeIdle pertencem aos seus donos; este é um projeto de fã, sem vínculo com eles.</p>
+      </section>
+    </section>
+  </main>
+</div>
+<script src="settings.js"></script><script src="alerts.js"></script><script src="extensions.js"></script><script src="whatsapp.js"></script></body></html>

@@ -56,4 +56,4 @@ async function handle(a, frame) {
   }, wait);
 }
 
-Object.assign(module.exports, { events, handle, reset, enabled, setEnabled });
+Object.assign(module.exports, { events, handle, reset, enabled, setEnabled, isSaude });

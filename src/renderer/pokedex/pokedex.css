@@ -17,8 +17,8 @@ body.dex{display:flex;flex-direction:column;height:100vh;overflow:hidden;user-se
 .search:focus-within{border-color:var(--load);color:var(--load)}
 .search input::-webkit-search-cancel-button{filter:invert(.6)}
 .dex-close{-webkit-app-region:no-drag;app-region:no-drag;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--muted);cursor:pointer;transition:background var(--fast),color var(--fast)}
-.dex-close .ic{width:16px;height:16px}
-.dex-close:hover{background:var(--err-soft);color:var(--err-text)}
+.dex-close .ic{width:var(--ic-action);height:var(--ic-action)}
+.dex-close:hover:not(:disabled){background:var(--err-soft);color:var(--err-text)}
 
 /* ---------- filtros em grupos ---------- */
 .filters{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
@@ -29,19 +29,21 @@ body.dex{display:flex;flex-direction:column;height:100vh;overflow:hidden;user-se
 
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px 0 4px;border-radius:var(--r-ctl);border:1px solid transparent;
   background:var(--raised);color:var(--text);font:500 12.5px var(--body);cursor:pointer;transition:background var(--fast),border-color var(--fast),opacity var(--fast)}
-.chip:hover{background:#293D42}
+.chip:hover:not(:disabled){background:var(--hover)}
+/* contador do filtro sobre o fundo de hover: cinza mais claro para manter 4,5:1 */
+.chip:hover:not(:disabled) em{color:var(--muted)}
 .chip:disabled{opacity:.32;cursor:default}
 .chip em{font:500 12px var(--display);font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}
 .chip .emblem{width:20px;height:20px}
 .chip .emblem svg{width:13px;height:13px}
-.chip .ic{width:14px;height:14px;color:var(--muted)}
+.chip .ic{color:var(--muted)}
 .chip.region,.chip.toggle{padding-left:10px}
 /* tipo escolhido: tingido com a cor do tipo */
 .chip.type.on{background:color-mix(in srgb,var(--type) 22%,var(--raised));border-color:color-mix(in srgb,var(--type) 60%,var(--line))}
 .chip.type.on em{color:var(--text)}
 /* região e opções escolhidas: âmbar da marca */
-.chip.region.on,.chip.toggle.on{background:var(--amber-soft);border-color:var(--amber-edge);color:var(--amber-text)}
-.chip.region.on em,.chip.toggle.on em,.chip.toggle.on .ic{color:var(--amber-text)}
+.chip.region.on,.chip.toggle.on{background:var(--accent-soft);border-color:var(--accent-edge);color:var(--accent-text)}
+.chip.region.on em,.chip.toggle.on em,.chip.toggle.on .ic{color:var(--accent-text)}
 
 /* ---------- linha acima da grade ---------- */
 .listbar{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 20px;border-bottom:1px solid var(--line)}
@@ -57,8 +59,8 @@ body.dex{display:flex;flex-direction:column;height:100vh;overflow:hidden;user-se
 .token .ic{width:12px;height:12px;color:var(--dim)}
 .token:hover{background:var(--raised)}.token:hover .ic{color:var(--text)}
 .linkbtn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:0;border-radius:var(--r-ctl);background:none;color:var(--muted);font:500 12px var(--body);cursor:pointer;white-space:nowrap}
-.linkbtn .ic{width:14px;height:14px}
-.linkbtn:hover{color:var(--text);background:var(--raised)}
+
+.linkbtn:hover:not(:disabled){color:var(--text);background:var(--raised)}
 .linkbtn[hidden]{display:none}
 .linkbtn.fold .ic{transition:transform .15s}
 body.folded .linkbtn.fold .ic{transform:rotate(180deg)}
@@ -83,8 +85,10 @@ body.folded .filters{display:none}
 .mon .leg .ic{width:12px;height:12px;fill:currentColor;stroke-width:1.5}
 /* copiar o nome */
 .copy{display:grid;place-items:center;width:24px;height:24px;margin:-3px -5px -3px 0;padding:0;border-radius:5px;border:0;background:transparent;color:var(--dim);cursor:pointer;transition:background var(--fast),color var(--fast)}
-.copy .ic{width:13px;height:13px}
-.copy:hover{background:var(--raised);color:var(--text)}
+
+.copy:hover:not(:disabled){background:var(--raised);color:var(--text)}
+/* o botão fica encostado na borda do cartão: o contorno de foco vai para dentro, para não ser cortado */
+.copy:focus-visible{outline-offset:-2px}
 .copy.done{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,8px);padding:9px 14px;border-radius:var(--r-ctl);background:var(--raised);border:1px solid var(--line-hi);
   color:var(--text);font-size:12.5px;font-weight:500;box-shadow:0 12px 28px -10px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
@@ -110,11 +114,18 @@ body.folded .filters{display:none}
 
 /* tipos sempre no rodapé da ficha */
 .tps{flex:none;margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}
-.tpill{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 8px 0 2px;border-radius:5px;font-size:11px;font-weight:600;background:var(--type);color:var(--glyph)}
-.tpill .emblem{width:17px;height:17px;background:transparent}
+.tpill{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 8px 0 2px;border-radius:5px;font-size:11px;font-weight:600;background:var(--well);color:var(--text)}
+.tpill .emblem{width:17px;height:17px}
 .tpill .emblem svg{width:12px;height:12px}
 
 .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:60px 0;color:var(--dim)}
 .empty .ic{width:30px;height:30px}.empty b{color:var(--muted);font-size:14px}
 
 @media(max-width:900px){.flabel small{display:none}}
+
+/* Em janelas baixas, abrir os filtros mantém uma área útil para as fichas. */
+@media(max-height:560px){
+  .filters{max-height:36vh;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+  .listbar{min-height:40px;padding-block:var(--space-1)}
+  .results{padding-top:var(--space-2)}
+}

@@ -63,6 +63,17 @@ test('ocultar preserva contas destacadas e janelas sem fechar nenhuma', () => {
   assert.equal(hiddenDex.visible, false);
 });
 
+test('avisa uma vez antes de esconder e uma vez depois de restaurar', () => {
+  const s = setup(), log = [];
+  s.tray.setHooks({ beforeHide: () => log.push(['hide', s.ctx.win.visible]), afterRestore: () => log.push(['restore', s.ctx.win.visible]) });
+  s.tray.install();
+  s.tray.hide(); s.tray.hide();
+  assert.equal(s.tray.isHidden(), true);
+  s.tray.restore(); s.tray.restore();
+  assert.deepEqual(log, [['hide', true], ['restore', true]], 'antes de esconder a janela ainda está visível; depois de restaurar, já está');
+  assert.equal(s.tray.isHidden(), false);
+});
+
 test('restaurar ignora janelas destruídas e aceita os dois cliques do ícone', () => {
   const s = setup(), child = new s.Window(); s.tray.install(); s.tray.hide(); child.dead = true;
   s.trays[0].emit('click'); assert.equal(s.ctx.win.visible, true);
@@ -71,7 +82,7 @@ test('restaurar ignora janelas destruídas e aceita os dois cliques do ícone', 
 
 test('Sair chama app.quit e não oculta a janela durante o encerramento', () => {
   const s = setup(); s.tray.install(); s.app.on('before-quit', () => { s.ctx.quitting = true; });
-  s.trays[0].menu.find(item => item.label === 'Sair do CorollaHUB').click();
+  s.trays[0].menu.find(item => item.label === 'Sair do 4Idle').click();
   assert.equal(s.quitCalls(), 1); assert.equal(s.tray.hide(), false); assert.equal(s.tray.restore(), false);
 });
 
@@ -92,14 +103,20 @@ test('falha no bloqueio de suspensão desfaz bandeja incompleta', () => {
   assert.equal(s.trays[0].dead, true); assert.equal(s.tray.hide(), false); assert.equal(s.errors.length, 1);
 });
 
-function loadMain(s) {
-  const view = { webContents: { isDestroyed: () => false, close() { view.closed = true; } }, setVisible() {}, setBounds() {} };
-  const config = { accounts: [{ id: 1 }], mode: 'grid', pokedex: {} };
+function loadMain(s, { count = 1 } = {}) {
+  const makeView = () => {
+    const v = { visible: true, webContents: { isDestroyed: () => false, close() { v.closed = true; } }, setVisible(on) { v.visible = on; }, setBounds() {} };
+    return v;
+  };
+  const created = [];
+  const config = { accounts: Array.from({ length: count }, (_, k) => ({ id: k + 1 })), mode: 'columns', pokedex: {} };
   Object.assign(s.ctx, { config, ready: false, views: new Map(), monitors: new Map(), detached: new Map(), focus: null });
   let stops = 0, auxiliaryCloses = 0;
+  const navigated = [], sent = [], saving = [], timers = [];
+  let now = 1_000_000;
   class MainWindow extends s.Window {
     constructor() {
-      super(); this.webContents = Object.assign(new EventEmitter(), { setWindowOpenHandler() {}, send() {} });
+      super(); this.webContents = Object.assign(new EventEmitter(), { setWindowOpenHandler() {}, send(channel, state) { if (channel === 'state') sent.push(state); } });
       this.contentView = { addChildView() {} };
     }
     getContentSize() { return [1480,960]; }
@@ -111,14 +128,22 @@ function loadMain(s) {
       if (!event.prevented) super.close();
     }
   }
-  const accounts = { attached: () => config.accounts, pub: a => a, createView(a) { s.ctx.views.set(a.id,view); return view; }, navigate() {} };
+  const accounts = { attached: () => config.accounts, pub: a => a,
+    createView(a) { const v = makeView(); created.push(v); s.ctx.views.set(a.id, v); return v; }, navigate(id) { navigated.push(id); } };
   const auxiliary = { close() { auxiliaryCloses++; }, shownIn: () => false };
+  const rect = { x: 0, y: 0, width: 100, height: 100 };
+  // com uma conta ampliada, as outras ficam sem lugar (null), como no layout.js de verdade
+  const layout = (_w, _h, _mode, n, focus) => Array.from({ length: n }, (_, k) => (focus >= 0 && k !== focus ? null : rect));
   const sandbox = { module: { exports: {} },
+    Date: { now: () => now },
+    setTimeout(fn, ms) { timers.push({ fn, ms, done: false }); return timers.length; },
+    clearTimeout(id) { if (timers[id - 1]) timers[id - 1].done = true; },
     require(name) {
       if (name === 'electron') return { ...s.electron, BrowserWindow: MainWindow, Menu: { setApplicationMenu() {} } };
       if (name === './context') return { ...s.context, paths: { page: () => 'hub.html' }, secured: {}, FRAME: 2 };
       if (name === './config') return { save() {}, loadConfig: () => config };
-      if (name === './layout') return { layout: () => [{x:0,y:0,width:100,height:100}], HEADER:44,MAX:4,DETACHED_TOP:40 };
+      if (name === './layout') return { layout, HEADER:44,MAX:4,DETACHED_TOP:40 };
+      if (name === './background') return { account(id, shown) { saving.push([id, shown]); }, enterTray() { saving.push('enter'); }, leaveTray() { saving.push('leave'); } };
       if (name === './accounts') return accounts;
       if (name.startsWith('./windows/')) return auxiliary;
       if (name === './whatsapp') return { autoStart() {}, stop() { stops++; } };
@@ -131,8 +156,56 @@ function loadMain(s) {
     },
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/main/main-window.js'),'utf8'),sandbox);
-  return { api: sandbox.module.exports, view, stops: () => stops, auxiliaryCloses: () => auxiliaryCloses };
+  // roda os timers pendentes (na ordem do tempo de espera)
+  const runTimers = () => { for (const t of [...timers].sort((a, b) => a.ms - b.ms)) if (!t.done) { t.done = true; t.fn(); } };
+  return { api: sandbox.module.exports, get view() { return created[0]; }, created, navigated, sent, saving, timers, runTimers,
+    advance: ms => { now += ms; }, stops: () => stops, auxiliaryCloses: () => auxiliaryCloses };
 }
+
+test('as contas abrem uma de cada vez, 2,5 s entre elas; conta removida antes da vez não abre', async () => {
+  const s = setup(), m = loadMain(s, { count: 4 }); await m.api.create();
+  assert.deepEqual(m.navigated, [1]);
+  assert.deepEqual(m.timers.map(t => t.ms), [2500, 5000, 7500]);
+  s.ctx.views.delete(3);
+  m.runTimers();
+  assert.deepEqual(m.navigated, [1, 2, 4]);
+});
+
+test('estado para as páginas sai no máximo uma vez a cada 250 ms', async () => {
+  const s = setup(), m = loadMain(s, { count: 2 }); await m.api.create();
+  const before = m.sent.length;
+  for (let i = 0; i < 10; i++) m.api.state();
+  assert.equal(m.sent.length, before, 'rajada logo depois de um envio espera');
+  assert.deepEqual(m.timers.filter(t => !t.done && t.ms <= 250).map(t => t.ms), [250]);
+  m.advance(250); m.runTimers();
+  assert.equal(m.sent.length, before + 1, 'a rajada vira um envio só');
+  m.advance(1000); m.api.state();
+  assert.equal(m.sent.length, before + 2, 'depois de um tempo parado, sai na hora');
+});
+
+test('na bandeja as páginas economizam e não recebem estado; ao voltar, tudo é recalculado', async () => {
+  const s = setup(), m = loadMain(s, { count: 2 }); await m.api.create();
+  m.saving.length = 0;
+  s.ctx.win.emit('minimize');
+  assert.deepEqual(m.saving, ['enter']);
+  const before = m.sent.length;
+  m.advance(1000); m.api.state(); m.runTimers();
+  assert.equal(m.sent.length, before, 'escondido: nada é enviado');
+  s.tray.restore();
+  assert.deepEqual(m.saving, ['enter', 'leave', [1, true], [2, true]]);
+  assert.equal(m.sent.length, before + 1, 'ao voltar, a página recebe o estado atual');
+});
+
+test('conta escondida porque outra está ampliada economiza; volta ao normal ao sair do zoom', async () => {
+  const s = setup(), m = loadMain(s, { count: 3 }); await m.api.create();
+  m.saving.length = 0;
+  s.ctx.focus = 2; m.api.arrange();
+  assert.deepEqual(m.saving, [[1, false], [2, true], [3, false]]);
+  assert.deepEqual(m.created.map(v => v.visible), [false, true, false]);
+  m.saving.length = 0;
+  s.ctx.focus = null; m.api.arrange();
+  assert.deepEqual(m.saving, [[1, true], [2, true], [3, true]]);
+});
 
 test('X da janela principal só oculta; saída real fecha páginas e WhatsApp', async () => {
   const s = setup(), m = loadMain(s); await m.api.create();
@@ -141,7 +214,7 @@ test('X da janela principal só oculta; saída real fecha páginas e WhatsApp', 
   assert.equal(s.ctx.quitting, false); assert.equal(m.stops(), 0); assert.equal(m.auxiliaryCloses(), 0);
   assert.equal(m.view.closed, undefined);
   s.ctx.quitting = true; s.ctx.win.close();
-  assert.equal(m.stops(), 1); assert.equal(m.auxiliaryCloses(), 4);
+  assert.equal(m.stops(), 1); assert.equal(m.auxiliaryCloses(), 2, 'Pokédex e Configurações');
   assert.equal(m.view.closed, true); assert.equal(s.ctx.views.size, 0);
 });
 
@@ -153,8 +226,8 @@ test('minimizar esconde e fim de sessão permite fechar sem bloquear o Windows',
 });
 
 test('entrada do app marca saída antes de fechar e reabre janela na segunda instância', () => {
-  const s = setup(); let restored = 0, disposed = 0;
-  Object.assign(s.app, { setName() {}, setAppUserModelId() {}, requestSingleInstanceLock: () => true,
+  const s = setup(); let restored = 0, disposed = 0; const paths = {}; let name;
+  Object.assign(s.app, { setName(value) { name = value; }, getPath: () => path.resolve('AppData'), setPath(key, value) { paths[key] = value; }, setAppUserModelId() {}, requestSingleInstanceLock: () => true,
     commandLine: { appendSwitch() {} }, whenReady: () => ({ then: () => ({ catch() {} }) }) });
   const sandbox = { module: { exports: {} }, process: { env: {}, platform: 'win32' },
     require(name) {
@@ -168,6 +241,7 @@ test('entrada do app marca saída antes de fechar e reabre janela na segunda ins
     },
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/main/index.js'),'utf8'),sandbox);
+  assert.equal(name, '4Idle'); assert.equal(paths.userData, path.resolve('AppData', 'Quadra')); assert.equal(paths.sessionData, paths.userData);
   s.app.emit('second-instance'); assert.equal(restored, 1);
   s.app.emit('before-quit'); assert.equal(s.ctx.quitting, true);
   s.app.emit('will-quit'); assert.equal(disposed, 1);

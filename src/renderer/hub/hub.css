@@ -5,7 +5,9 @@
 header{position:relative;height:68px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 .windowbar{height:32px;display:flex;align-items:center;gap:12px;padding-right:150px;-webkit-app-region:drag;app-region:drag;user-select:none}
 .windowbar button,.windowbar input,.windowbar a{-webkit-app-region:no-drag;app-region:no-drag}
-.wordmark{display:block;width:80px;height:18px;object-fit:contain;object-position:left center;pointer-events:none;-webkit-user-drag:none}
+/* Direita da barra de título: Pokédex e Configurações; os 150 px do canto ficam para os botões do Windows. */
+.appnav{display:flex;align-items:center;gap:2px}.windowbar .btn{height:var(--ctl-sm)}
+.wordmark{display:block;width:90px;height:24px;object-fit:contain;object-position:left center;pointer-events:none;-webkit-user-drag:none}
 .top{display:flex;align-items:center;gap:4px;height:36px;padding-bottom:4px;-webkit-app-region:no-drag;app-region:no-drag}
 .spacer{flex:1;min-width:0}
 .vr{width:1px;height:18px;flex:none;background:var(--line);margin:0 6px}
@@ -17,40 +19,59 @@ header{position:relative;height:68px;padding:0 12px;background:var(--panel);bord
 .lamp[data-status=online]{--c:var(--ok)}.lamp[data-status=loading]{--c:var(--load)}.lamp[data-status=offline]{--c:var(--amber)}
 .lamp[data-status=frozen],.lamp[data-status=closed]{--c:var(--err)}
 .led-text{overflow:hidden;text-overflow:ellipsis}
+/* Conta com problema: a luz vira o ícone do estado (o mesmo do cabeçalho da conta), na posição da conta. */
+.led-state .lamp.icon{display:inline-grid;place-items:center;width:14px;height:14px;background:none;box-shadow:none;color:var(--c)}
+.led-state .lamp.icon .ic{width:13px;height:13px}
+.led-state .lamp.icon.pisca{animation-name:pisca-icon}@keyframes pisca-icon{50%{opacity:.25}}
+.leds:focus-visible{outline:2px solid var(--load);outline-offset:2px;border-radius:4px}
+/* Extensão com erro: a engrenagem avisa (o texto do topo some em janelas estreitas) e abre na aba Extensões. */
+#settings.warn .ic{color:var(--amber)}#settings.warn{border-color:var(--amber-edge)}
 
 .lcd{padding:0 4px;gap:5px;align-items:baseline;line-height:30px}
 #feedback{margin-left:6px;color:var(--dim)}#feedback.bad{color:var(--amber)}
-.dex-btn .ic{color:var(--muted)}.dex-btn:hover .ic,.dex-btn.active .ic{color:inherit}
+.dex-btn .ic{color:var(--muted)}.dex-btn:hover:not(:disabled) .ic,.dex-btn.active .ic{color:inherit}
 #detached-list{display:flex;gap:4px}
-.chip{height:28px;padding:0 7px 0 5px;gap:6px;font-weight:500}.chip .ic{width:14px;height:14px;color:var(--dim)}.chip:hover .ic{color:var(--text)}
+.chip{height:28px;padding:0 7px 0 5px;gap:6px;font-weight:500}.chip .ic{color:var(--dim)}.chip:hover:not(:disabled) .ic{color:var(--text)}
 
 /* ---------- Contas ---------- */
-.panel{position:absolute;--frame:#263A3E;border:2px solid var(--frame);border-radius:var(--r-win);background:var(--panel);overflow:hidden;transition:border-color var(--fast)}
-.panel.active{--frame:color-mix(in srgb,var(--type) 40%,#263A3E)}
-.bar{position:relative;height:42px;display:flex;align-items:center;gap:3px;padding:0 6px 0 5px;overflow:hidden;background:var(--raised)}
+.panel{position:absolute;--frame:var(--frame-idle);border:2px solid var(--frame);border-radius:var(--r-win);background:var(--panel);overflow:hidden;transition:border-color var(--fast)}
+.panel.active{--frame:var(--accent-edge)}
+.bar{position:relative;height:42px;display:flex;align-items:center;gap:var(--space-1);padding:0 var(--space-2);background:var(--raised)}
 /* Fio no alto do cabeçalho só quando algo acontece: carregando (ciano) ou alerta (âmbar). */
 .bar::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:transparent}
 .panel.loading .bar::before{background:var(--load)}.panel.alert .bar::before{background:var(--amber)}
 
-.tag{display:flex;align-items:center;gap:7px;min-width:0;max-width:210px;flex-shrink:1;height:28px;padding:0 6px 0 2px;margin-right:4px;border-radius:var(--r-ctl);font-weight:600;font-size:12.5px;white-space:nowrap;color:var(--muted)}
+.tag{display:flex;align-items:center;gap:var(--space-1);min-width:0;max-width:210px;height:var(--ctl);padding:0 var(--space-1);border-radius:var(--r-ctl);font-weight:600;font-size:12.5px;white-space:nowrap;color:var(--muted)}
 .tag .name{overflow:hidden;text-overflow:ellipsis}.panel.active .tag,body.detached .tag{color:var(--text)}
 .emblem{width:20px;height:20px}
-.handle[draggable=true]{cursor:grab}.handle[draggable=true]:hover{background:#293D42}
+.handle[draggable=true]{cursor:grab}.handle[draggable=true]:hover{background:var(--hover)}
 .grip{display:flex;color:var(--dim);margin-right:-4px;opacity:.5}.grip .ic{width:12px;height:15px}.handle:hover .grip{opacity:1}
 .state{display:flex;flex:none}.state .ic{width:14px;height:14px}
 .state[data-status=online]{color:var(--ok)}.state[data-status=loading]{color:var(--load)}.state[data-status=offline]{color:var(--amber)}
 .state[data-status=closed],.state[data-status=frozen]{color:var(--err)}
 
-.btn.tool{width:26px;height:26px;padding:0;border-radius:5px;color:var(--muted)}.btn.tool .ic{width:14px;height:14px}
-.btn.tool:hover{color:var(--text);background:#293D42}.btn.close:hover{color:var(--err-text);background:var(--err-soft)}
+.btn.tool{width:var(--ctl-sm);height:var(--ctl-sm);padding:0;border-radius:5px;color:var(--muted)}
+.btn.tool:hover:not(:disabled){color:var(--text);background:var(--hover)}
 .panel.loading .reload{color:var(--load)}.mute[data-muted=true]{color:var(--dim)}
-.url{flex:1;min-width:0;width:30px;height:26px;padding:0 9px;border-radius:var(--r-ctl);background:var(--well);color:var(--text);border:1px solid transparent;font-family:inherit;font-size:11.5px;outline:none;user-select:text}
+.url{flex:1;min-width:0;width:30px;height:var(--ctl-sm);padding:0 9px;border-radius:var(--r-ctl);background:var(--well);color:var(--text);border:1px solid transparent;font-family:inherit;font-size:11.5px;outline:none;user-select:text}
 .url:placeholder-shown:not(:focus){visibility:hidden}.url::placeholder{color:var(--dim)}.url:not(:focus){color:var(--dim)}
 .url:hover{border-color:var(--line-hi)}.url:focus{border-color:var(--load)}
 .zoombox{display:flex;align-items:center;gap:1px;flex:none}
 .zoom{min-width:34px;text-align:center;font:500 12.5px/1 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
-.panel.compact .url,.panel.compact .back{display:none}.panel.compact .tag{margin-right:auto}
-.panel.tiny .zoombox,.panel.tiny .mute,.panel.tiny .grip{display:none}
+/* Nome da conta: focável pelo teclado (Enter abre o menu da conta, F2 renomeia). */
+.tag:focus-visible{outline:2px solid var(--load);outline-offset:1px}
+.account-actions{display:flex;align-items:center;gap:var(--space-1);flex:none;margin-left:auto;padding-left:var(--space-1);border-left:1px solid var(--line)}
+.account-actions .reload,.account-actions .active{color:var(--accent-text)}
+.edit-url{display:none}
+.more .ic{transform:rotate(180deg)}
+/* Nas colunas estreitas, o nome usa o espaço livre e as ações secundárias ficam no menu. */
+.panel.compact .url,.panel.compact .back,.panel.compact .zoombox,.panel.compact .mute{display:none}
+.panel.compact .tag{flex:1;max-width:none}
+.panel.compact .edit-url{display:inline-flex}
+.panel.url-open .url{display:block;position:absolute;inset-inline:var(--space-2);top:8px;z-index:2;width:auto;border-color:var(--load)}
+.panel.compact .alert-pill{flex:0 0 auto;padding-left:var(--space-1)}
+.panel.compact .alert-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.panel.tiny .grip,.panel.tiny .alert-time,.panel.tiny.alert .edit-url{display:none}
 
 /* Arrastar para trocar */
 .drop{display:none;position:absolute;inset:52px 8px 8px;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:13px;font-weight:500;border:1px dashed var(--line-hi);border-radius:var(--r-ctl)}
@@ -58,28 +79,25 @@ header{position:relative;height:68px;padding:0 12px;background:var(--panel);bord
 .panel.over{--frame:var(--type)}.panel.over .drop{border-color:var(--type);color:var(--type);background:color-mix(in srgb,var(--type) 6%,var(--panel))}
 
 /* Alerta da conta: moldura âmbar cheia, faixa no lugar do endereço e três piscadas ao chegar. */
-.panel.alert{--frame:var(--amber)}.panel.alert .url{display:none}.panel.alert .alert-pill{display:flex}.panel.alert .reload{color:var(--amber-text)}
-.alert-pill{display:none;flex:1;min-width:0;align-items:center;gap:8px;height:26px;padding:0 3px 0 9px;border-radius:var(--r-ctl);background:var(--amber-soft);color:var(--amber-text);font-size:12px;font-weight:500;white-space:nowrap}
+.panel.alert{--frame:var(--amber)}.panel.alert:not(.url-open) .url{display:none}.panel.alert:not(.compact) .edit-url{display:inline-flex}.panel.alert .alert-pill{display:flex}.panel.alert .reload{color:var(--amber-text)}
+.alert-pill{display:none;flex:1;min-width:0;align-items:center;gap:8px;height:calc(var(--ctl-sm) + 2px);padding:0 1px 0 9px;border-radius:var(--r-ctl);background:var(--amber-soft);color:var(--amber-text);font-size:12px;font-weight:500;white-space:nowrap}
 .alert-text{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.alert-time{color:#C9A473;font:500 12.5px/1 var(--display);font-variant-numeric:tabular-nums;flex:none;margin-right:auto}
-.btn.mini{height:20px;padding:0 8px;font-size:11px;font-weight:600;border-radius:4px;background:var(--amber);color:var(--amber-ink)}.btn.mini:hover{background:var(--amber-hi);color:var(--amber-ink)}
-.btn.tool.ghost{width:20px;height:20px;color:#C9A473}.btn.tool.ghost:hover{background:#4A3820;color:#fff}.btn.tool.ghost .ic{width:13px;height:13px}
+.alert-time{color:var(--amber-dim);font:500 12.5px/1 var(--display);font-variant-numeric:tabular-nums;flex:none;margin-right:auto}
+.btn.tool.ghost{width:var(--ctl-sm);height:var(--ctl-sm);color:var(--amber-dim)}.btn.tool.ghost:hover:not(:disabled){background:var(--amber-press);color:var(--amber-text)}
 .panel.flash{animation:alert-flash .5s steps(1,end) 3}@keyframes alert-flash{50%{border-color:var(--amber-soft)}}
-.panel.tiny .alert-text,.panel.tiny .alert-time{display:none}
 
-.rename{width:120px;height:24px;padding:0 7px;border-radius:5px;background:var(--well);color:var(--text);border:1px solid var(--load);font-family:inherit;font-size:12.5px;outline:none;user-select:text}
+.rename{width:120px;min-width:0;height:var(--ctl-sm);padding:0 7px;border-radius:5px;background:var(--well);color:var(--text);border:1px solid var(--load);font-family:inherit;font-size:12.5px;outline:none;user-select:text}
 
 /* ---------- Janela destacada: barra de título (32) + ferramentas (40) ---------- */
 body.detached header{height:72px;padding:0 8px 0 10px}
 body.detached .top{height:40px;gap:4px}
-body.detached .wordmark{width:71px;height:16px}
-body.detached nav,body.detached #extensions,body.detached #alerts,body.detached .count,body.detached #detached-list,body.detached #feedback,body.detached .top>.vr:first-of-type{display:none}
-body.detached header .btn{height:28px;padding:0 9px;font-size:12px;gap:6px}body.detached header .btn .ic{width:14px;height:14px}body.detached header .btn.icon{width:28px;padding:0}
+body.detached .wordmark{width:78px;height:21px}
+body.detached .count,body.detached #detached-list,body.detached #feedback{display:none}
+body.detached header .btn{height:28px;padding:0 9px;font-size:12px;gap:6px}body.detached header .btn .ic{width:var(--ic-action);height:var(--ic-action)}body.detached header .btn.icon{width:28px;padding:0}
 body.detached .panel{border:0;border-radius:0}body.detached .bar{height:44px}
 
 /* ---------- Janelas estreitas ---------- */
-@media(max-width:1340px){.dex-btn span{display:none}.dex-btn{width:30px;padding:0}}
 @media(max-width:1300px){#feedback{display:none}}
-@media(max-width:1120px){.seg .btn span,#reload-all span,#auto-reload span{display:none}.dex-btn,#auto-reload,#reload-all{width:30px;padding:0}.seg .btn{width:32px;padding:0}}
-@media(min-width:621px){body.detached header #chatgpt,body.detached header #pokedex,body.detached header #auto-reload,body.detached header #reload-all{width:auto;padding:0 9px}body.detached #reload-all span,body.detached #auto-reload span,body.detached .dex-btn span{display:inline}}
-@media(max-width:620px){body.detached header .btn span,body.detached .led-text{display:none}body.detached header #chatgpt,body.detached header #pokedex,body.detached header #auto-reload,body.detached header #reload-all{width:28px;padding:0}}
+@media(max-width:1000px){#reload-all span,#auto-reload span{display:none}#auto-reload,#reload-all{width:30px;padding:0}}
+@media(min-width:621px){body.detached header #settings,body.detached header #pokedex,body.detached header #auto-reload,body.detached header #reload-all{width:auto;padding:0 9px}body.detached #reload-all span,body.detached #auto-reload span,body.detached .dex-btn span{display:inline}}
+@media(max-width:620px){body.detached header .btn span,body.detached .led-text{display:none}body.detached header #settings,body.detached header #pokedex,body.detached header #auto-reload,body.detached header #reload-all{width:28px;padding:0}}

@@ -1,7 +1,7 @@
 {
   "name": "corollahub",
-  "productName": "CorollaHUB",
-  "version": "1.2.0",
+  "productName": "4Idle",
+  "version": "1.3.0",
   "description": "Várias contas do PokeIdle em uma janela",
   "author": "Gabriel",
   "main": "src/main/index.js",
@@ -20,8 +20,8 @@
   },
   "build": {
     "appId": "com.corollahub.app",
-    "productName": "CorollaHUB",
-    "copyright": "CorollaHUB",
+    "productName": "4Idle",
+    "copyright": "4Idle",
     "directories": {
       "output": "dist",
       "buildResources": "assets"
@@ -35,7 +35,7 @@
     ],
     "win": {
       "icon": "assets/icon.ico",
-      "artifactName": "CorollaHUB-${version}-${arch}.${ext}"
+      "artifactName": "4Idle-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -49,13 +49,13 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "runAfterFinish": true,
-      "shortcutName": "CorollaHUB",
-      "uninstallDisplayName": "CorollaHUB",
+      "shortcutName": "4Idle",
+      "uninstallDisplayName": "4Idle",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "CorollaHUB-Setup-${version}.${ext}"
+      "artifactName": "4Idle-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "CorollaHUB-${version}-portatil.${ext}"
+      "artifactName": "4Idle-${version}-portatil.${ext}"
     },
     "publish": []
   },

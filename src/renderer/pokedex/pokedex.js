@@ -1,4 +1,4 @@
-// Pokédex do CorollaHUB: filtros por tipo (até 2, os dois precisam estar no Pokémon), região e opções.
+// Pokédex do 4Idle: filtros por tipo (até 2, os dois precisam estar no Pokémon), região e opções.
 const TYPES = QUADRA_TYPES;
 const TYPE_ORDER = Object.keys(TYPES);
 const REGION_NAMES = { kanto: 'Kanto', johto: 'Johto', hoenn: 'Hoenn', sinnoh: 'Sinnoh', unova: 'Unova', kalos: 'Kalos', alola: 'Alola', galar: 'Galar', hisui: 'Hisui', paldea: 'Paldea' };
@@ -23,7 +23,7 @@ const DEX = POKEDEX.map(([n, name, types, region, flags, pid], i) => ({
 const $ = s => document.querySelector(s);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#${name}"/></svg>`;
 const typeVars = t => `--type:${TYPES[t].color};--glyph:${TYPES[t].glyph}`;
-const emblem = t => `<span class="emblem" style="${typeVars(t)}" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#t-${t}"/></svg></span>`;
+const emblem = t => `<span class="emblem" style="${typeVars(t)}" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="../shared/icons/types.svg#t-${t}"/></svg></span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 
@@ -78,7 +78,23 @@ $('#mono').addEventListener('click', () => { if (f.types.length < 2) { f.mono = 
 $('#forms').addEventListener('click', () => { f.forms = !f.forms; update(); });
 $('#legend').addEventListener('click', () => { f.legend = !f.legend; update(); });
 $('#art').addEventListener('click', () => { f.art = !f.art; lastKey = ''; update(); });
-$('#fold').addEventListener('click', () => { f.folded = !f.folded; update(); });
+const shortWindow = matchMedia('(max-height: 560px)');
+const foldButton = $('#fold');
+let compactFolded = true;
+
+function renderFilterVisibility() {
+  const folded = shortWindow.matches ? compactFolded : f.folded;
+  document.body.classList.toggle('folded', folded);
+  foldButton.setAttribute('aria-expanded', String(!folded));
+  foldButton.querySelector('span').textContent = folded ? 'Mostrar filtros' : 'Ocultar filtros';
+}
+
+foldButton.addEventListener('click', () => {
+  if (shortWindow.matches) compactFolded = !compactFolded;
+  else { f.folded = !f.folded; remember(); }
+  renderFilterVisibility();
+});
+shortWindow.addEventListener('change', renderFilterVisibility);
 $('#clear').addEventListener('click', () => { f = { ...f, types: [], mono: false, regions: [], legend: false, q: '' }; $('#q').value = ''; update(); });
 // filtros ativos na linha acima da grade: clicar tira o filtro
 $('#active').addEventListener('click', e => {
@@ -155,7 +171,7 @@ results.addEventListener('click', async e => {
 const pad = n => '#' + String(n).padStart(4, '0');
 function card(p) {
   const main = p.types[0], second = p.types[1] || main;
-  const badges = p.types.map(t => `<span class="tpill" style="${typeVars(t)}">${emblem(t)}<span>${TYPES[t].name}</span></span>`).join('');
+  const badges = p.types.map(t => `<span class="tpill">${emblem(t)}<span>${TYPES[t].name}</span></span>`).join('');
   const special = p.mythical ? 'Mítico' : p.legendary ? 'Lendário' : '';
   return `<article class="mon" style="--a:${TYPES[main].color};--b:${TYPES[second].color}" title="${esc(p.name)} — ${REGION_NAMES[p.region]}${special ? ' · ' + special : ''}">
     <div class="line"><span class="num">${pad(p.n)}</span>${special ? `<span class="leg" title="${special}">${ic('star')}</span>` : ''}<span class="reg">${REGION_NAMES[p.region]}</span><button class="copy" data-copy="${p.i}" title="Copiar “${esc(p.base)}”" aria-label="Copiar o nome ${esc(p.base)}">${ic('copy')}</button></div>
@@ -195,8 +211,7 @@ function update() {
   mono.querySelector('em').textContent = f.types.length === 2 ? '' : count({ ...f, mono: true });
   mono.title = f.types.length === 2 ? 'Com dois tipos escolhidos não existe tipo único' : f.types.length === 1 ? `Só ${TYPES[f.types[0]].name} puro, sem segundo tipo` : 'Só Pokémon com um único tipo';
   $('#forms').classList.toggle('on', f.forms);
-  document.body.classList.toggle('folded', f.folded);
-  $('#fold span').textContent = f.folded ? 'Mostrar filtros' : 'Ocultar filtros';
+  renderFilterVisibility();
   $('#art').classList.toggle('on', f.art);
   const legend = $('#legend'), legends = count({ ...f, legend: true });
   legend.classList.toggle('on', f.legend);

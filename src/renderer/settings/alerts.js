@@ -1,6 +1,10 @@
-// Janela "Alertas": mostra o estado e manda as mudanças de configuração ao app.
+// Aba "Alertas" da janela Configurações: "Resumo e histórico" (estoque, itens raros, shinies, últimos alertas)
+// e "Regras de alerta" (o que avisar e onde). Mostra o estado e manda as mudanças de configuração ao app.
+(() => {
 const $ = s => document.querySelector(s);
-const send = (cmd, value) => window.quadra.command(cmd, value);
+const send = window.cfg.send;
+// (aqui cfg é a configuração dos alertas; a janela é window.cfg)
+window.cfg.addSub('alertas', window.cfg.tablist($('#aba-alertas .tabs')));
 const fmt = n => (n == null ? '—' : Number(n).toLocaleString('pt-BR'));
 let cfg = null;
 const sections = new Map();
@@ -40,18 +44,18 @@ window.quadra.onState(s => {
     const inp = $(`[data-min="${g}"]`);
     if (document.activeElement !== inp) inp.value = cfg[g].min;
   }
-  $('#autoupdate').checked = s.autoUpdate;
 
   const w = s.whatsapp, st = $('#wa-status');
   renderSection('whatsapp', [w.conectado, w.grupo], () => {
   st.textContent = w.conectado ? `Conectado: os alertas vão para o grupo “${w.grupo}”.` : 'O WhatsApp do bot não está conectado neste HUB.';
+  // abre a aba WhatsApp nesta mesma janela
   const b = document.createElement('button'); b.className = 'linkbtn'; b.textContent = w.conectado ? 'Configurar' : 'Conectar…';
-  b.addEventListener('click', () => send('alerts-whatsapp')); st.append(b);
+  b.dataset.go = 'whatsapp'; st.append(b);
   });
 
   renderSection('status', [w.conectado, w.grupo, cfg.whatsapp, cfg.windows], () => {
     lamp('#st-wa', w.conectado && cfg.whatsapp ? 'ok' : w.conectado ? 'dim' : 'amber',
-      !w.conectado ? 'WhatsApp desconectado' : cfg.whatsapp ? `WhatsApp: grupo “${w.grupo}”` : 'WhatsApp conectado, avisos desligados');
+      !w.conectado ? 'WhatsApp desconectado' : cfg.whatsapp ? `WhatsApp: grupo “${w.grupo}”` : 'WhatsApp conectado, alertas desligados');
     lamp('#st-win', cfg.windows ? 'ok' : 'dim', cfg.windows ? 'Notificações do Windows ligadas' : 'Notificações do Windows desligadas');
   });
   renderSection('latest', s.historico[0] || null, () => showLatest(s.historico[0]));
@@ -201,7 +205,7 @@ function showLatest(h) {
     latestAt = '';
     box.querySelector('b').textContent = 'Nenhum alerta ainda';
     box.querySelector('time').textContent = '';
-    box.querySelector('small').textContent = 'O último aviso enviado aparece aqui.';
+    box.querySelector('small').textContent = 'O último alerta enviado aparece aqui.';
     return;
   }
   const when = new Date(h.t), today = when.toDateString() === new Date().toDateString();
@@ -215,7 +219,7 @@ function showLatest(h) {
 function emptyLog() {
   const d = document.createElement('div');
   d.className = 'al-empty';
-  d.innerHTML = '<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell-off"/></svg><b>Nenhum alerta ainda.</b><span>Os avisos enviados aparecem aqui.</span>';
+  d.innerHTML = '<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell-off"/></svg><b>Nenhum alerta ainda.</b><span>Os alertas enviados aparecem aqui.</span>';
   return d;
 }
 
@@ -232,6 +236,5 @@ for (const g of ['ultra', 'potes', 'revives', 'nota']) {
   $(`[data-group="${g}"]`).addEventListener('change', update);
   $(`[data-min="${g}"]`).addEventListener('change', update);
 }
-$('#autoupdate').addEventListener('change', e => send('alerts-autoupdate', e.target.checked));
 $('#drops-on').addEventListener('change', e => send('alerts-set', { drops: { on: e.target.checked } }));
-send('ready');
+})();

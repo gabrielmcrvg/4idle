@@ -12,9 +12,21 @@ const alerts = require('./alerts');
 const accounts = require('./accounts');
 const ui = require('./main-window');
 
+// Só viram evento as mensagens que algum módulo lê: as de texto com as palavras que shiny/alerts procuram,
+// e o /saude (atualização do jogo). Gravando, passa tudo. O resto é descartado sem ler o JSON.
+let relevant = null;
+const wants = {
+  ws(opcode, data) {
+    if (recorder.isRecording()) return true;
+    relevant ||= new RegExp([shiny.QUICK, alerts.QUICK].map(r => r.source).join('|'));
+    return opcode === 1 && typeof data === 'string' && relevant.test(data);
+  },
+  http: url => recorder.isRecording() || gameupdate.isSaude(url),
+};
+
 // ---------- Saúde das contas: avisos e recarga automática ----------
 function watch(a, wc) {
-  const m = new AccountMonitor(wc, { auto: ctx.config.autoReload, online: ctx.online });
+  const m = new AccountMonitor(wc, { auto: ctx.config.autoReload, online: ctx.online, wants });
   ctx.monitors.set(a.id, m);
   m.on('change', () => ui.state());
   m.on('alert', () => queueAlert(a));
@@ -45,7 +57,7 @@ function queueAlert(a) {
     const title = ids.length > 1 ? `${ids.length} contas com problema` : `${label(first)} — ${m.problem.message}`;
     const body = ids.length > 1
       ? ids.map(id => `${label(accounts.acc(id))}: ${ctx.monitors.get(id).problem.message}`).join('\n')
-      : (ctx.config.autoReload ? 'O CorollaHUB vai recarregar a conta sozinho.' : 'Clique para ver a conta.');
+      : (ctx.config.autoReload ? 'O 4Idle vai recarregar a conta sozinho.' : 'Clique para ver a conta.');
     const n = new Notification({ title, body, icon: paths.icon });
     notices.add(n);
     n.on('click', () => accounts.reveal(ids[0]));
@@ -54,8 +66,10 @@ function queueAlert(a) {
   }, 1500);
 }
 
+let networkTimer = null;
 function watchNetwork() {
-  setInterval(() => {
+  if (networkTimer) return;   // um só verificador, mesmo se chamado de novo
+  networkTimer = setInterval(() => {
     const now = net.isOnline();
     if (now === ctx.online) return;
     ctx.online = now;
@@ -65,13 +79,13 @@ function watchNetwork() {
 }
 
 // Um atalho no Menu Iniciar com o mesmo AppUserModelID: o Windows só mostra as notificações
-// de apps que têm um. De quebra, abre o CorollaHUB sem passar pelo CMD.
+// de apps que têm um. De quebra, abre o 4Idle sem passar pelo CMD.
 function ensureShortcut() {
   if (process.platform !== 'win32' || app.isPackaged) return;   // o instalador já cria o atalho
   try {
-    const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'CorollaHUB.lnk');
+    const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', '4Idle.lnk');
     const wanted = { target: process.execPath, args: `"${paths.root}"`, cwd: paths.root, appUserModelId: APP_ID,
-      icon: paths.iconIco, iconIndex: 0, description: 'CorollaHUB — várias contas em uma janela' };
+      icon: paths.iconIco, iconIndex: 0, description: '4Idle — várias contas em uma janela' };
     let current = null;
     try { current = shell.readShortcutLink(lnk); } catch {}
     if (current && current.target === wanted.target && current.args === wanted.args && current.appUserModelId === APP_ID) return;

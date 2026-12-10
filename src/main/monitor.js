@@ -24,11 +24,14 @@ const MESSAGES = {
 };
 
 class AccountMonitor extends EventEmitter {
-  constructor(wc, { auto = true, online = true } = {}) {
+  // `wants` (opcional) diz quais mensagens alguém vai ler: { ws(opcode, data), http(url) }.
+  // O que ninguém lê é descartado aqui mesmo, antes de virar evento.
+  constructor(wc, { auto = true, online = true, wants = null } = {}) {
     super();
     this.wc = wc;
     this.auto = auto;
     this.online = online;
+    this.wants = wants;
     this.problem = null;      // { kind, message, since }
     this.retryAt = null;
     this.attempts = 0;
@@ -83,7 +86,8 @@ class AccountMonitor extends EventEmitter {
           dbg.on('message', (_e, method, params) => this.onProtocol(method, params));
         }
       }
-      dbg.sendCommand('Network.enable', { maxTotalBufferSize: 5_000_000, maxResourceBufferSize: 500_000 }).catch(() => {});
+      // buffer das respostas: só o /saude (pequeno) e a gravação (até 400 kB) leem o corpo
+      dbg.sendCommand('Network.enable', { maxTotalBufferSize: 2_000_000, maxResourceBufferSize: 400_000 }).catch(() => {});
     } catch { /* DevTools aberto ou página fechando: segue sem o sinal do socket */ }
   }
 
@@ -110,11 +114,15 @@ class AccountMonitor extends EventEmitter {
       if (['disconnected', 'login'].includes(this.problem?.kind)) this.resolve();
       this.emit('frame', { kind: 'open', socket: params.requestId, url: String(params.url).split('?')[0] });
     } else if (method === 'Network.webSocketFrameReceived') {
-      if (this.sockets.has(params.requestId)) this.lastFrame = Date.now();   // última mensagem do jogo (para o /status)
-      if (this.sockets.has(params.requestId)) this.emit('frame', { kind: 'in', socket: params.requestId, opcode: params.response?.opcode, data: params.response?.payloadData });
+      if (!this.sockets.has(params.requestId)) return;
+      this.lastFrame = Date.now();   // última mensagem do jogo (para o /status)
+      const r = params.response;
+      if (!this.listenerCount('frame') || (this.wants && !this.wants.ws(r?.opcode, r?.payloadData))) return;
+      this.emit('frame', { kind: 'in', socket: params.requestId, opcode: r?.opcode, data: r?.payloadData });
     } else if (method === 'Network.responseReceived') {
-      // respostas de fetch/XHR do próprio site (só são lidas se alguém estiver gravando)
-      if (!['XHR', 'Fetch'].includes(params.type) || !this.sameSite(params.response?.url) || !this.listenerCount('frame')) return;
+      // respostas de fetch/XHR do próprio site (só as que alguém vai ler: /saude ou gravação)
+      if (!['XHR', 'Fetch'].includes(params.type) || !this.listenerCount('frame')) return;
+      if ((this.wants && !this.wants.http(params.response?.url)) || !this.sameSite(params.response?.url)) return;
       if (this.http.size > 200) this.http.clear();
       this.http.set(params.requestId, { url: params.response.url, status: params.response.status, mime: params.response.mimeType });
     } else if (method === 'Network.loadingFailed') {

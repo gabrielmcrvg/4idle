@@ -6,15 +6,17 @@ const { layout, HEADER, MAX, DETACHED_TOP } = require('./layout');
 const icon = paths.icon, preload = paths.preload;
 const accounts = require('./accounts');
 const dex = require('./windows/pokedex');
-const extWindow = require('./windows/extensions');
-const waWindow = require('./windows/whatsapp');
-const alertsWindow = require('./windows/alerts');
+const settings = require('./windows/settings');
 const wa = require('./whatsapp');
 const extensions = require('./extensions/catalog');
 const health = require('./health');
 const keys = require('./shortcuts');
 const tray = require('./tray');
+const background = require('./background');
 const windowChrome = require('./window-chrome');
+
+const OPEN_GAP = 2500;    // as contas abrem uma de cada vez, com este intervalo (abrir as 4 juntas dava pico de CPU)
+const STATE_GAP = 250;    // no máximo um envio de estado às páginas a cada 250 ms
 
 // Botões do topo (Pokédex, Auto, avisos): iguais na janela principal e nas destacadas.
 // "Aberto" vale para a janela onde a telinha está agora.
@@ -27,14 +29,27 @@ function toolbar(owner) {
   };
 }
 
+// Pedidos de atualização (início/fim de carregamento, navegação, saúde das contas…) chegam em rajadas:
+// eles são agrupados e saem no máximo uma vez a cada 250 ms. Na bandeja não sai nada (o arrange da volta manda).
+let stateTimer = null, lastState = 0;
 function state() {
-  if (!ctx.ready || !alive(ctx.win)) return;
+  if (stateTimer) return;
+  const wait = lastState + STATE_GAP - Date.now();
+  if (wait <= 0) sendState();
+  else stateTimer = setTimeout(sendState, wait);
+}
+
+function sendState() {
+  clearTimeout(stateTimer);
+  stateTimer = null;
+  if (!ctx.ready || !alive(ctx.win) || tray.isHidden()) return;
+  lastState = Date.now();
   const list = accounts.attached(), [width, height] = ctx.win.getContentSize();
   const rects = layout(width, height, ctx.config.mode, list.length, list.findIndex(a => a.id === ctx.focus));
   ctx.win.webContents.send('state', {
-    extensions: extensions.extLoadedNames(), extensionErrors: [...extensions.extErrors.values()],
+    extensionErrors: [...extensions.extErrors.values()],
     ...toolbar(ctx.win),
-    mode: ctx.config.mode, focus: ctx.focus, active: ctx.active, total: ctx.config.accounts.length, max: MAX,
+    focus: ctx.focus, active: ctx.active, total: ctx.config.accounts.length, max: MAX,
     panels: list.map((a, k) => ({ ...accounts.pub(a), rect: rects[k] })),
     detached: [...ctx.detached.keys()].map(id => accounts.pub(accounts.acc(id))),
   });
@@ -51,24 +66,30 @@ function arrange() {
   const list = accounts.attached(), [width, height] = ctx.win.getContentSize();
   if (ctx.focus !== null && !list.some(a => a.id === ctx.focus)) ctx.focus = null;
   layout(width, height, ctx.config.mode, list.length, list.findIndex(a => a.id === ctx.focus)).forEach((rect, k) => {
-    const view = ctx.views.get(list[k].id);
+    const id = list[k].id, view = ctx.views.get(id);
+    // conta escondida porque outra está ampliada: economiza antes de esconder (arrastar não conta: é rápido)
+    if (!rect) background.account(id, false);
     view.setVisible(Boolean(rect) && !ctx.dragging);
-    if (rect) view.setBounds({ x: rect.x + FRAME, y: rect.y + HEADER, width: Math.max(1, rect.width - 2 * FRAME), height: Math.max(1, rect.height - HEADER - FRAME) });
+    if (rect) {
+      view.setBounds({ x: rect.x + FRAME, y: rect.y + HEADER, width: Math.max(1, rect.width - 2 * FRAME), height: Math.max(1, rect.height - HEADER - FRAME) });
+      background.account(id, true);
+    }
   });
   for (const [id, dw] of ctx.detached) {
     if (!alive(dw)) continue;
     const [w, h] = dw.getContentSize();
     ctx.views.get(id).setVisible(true);
     ctx.views.get(id).setBounds({ x: 0, y: DETACHED_TOP + HEADER, width: w, height: Math.max(1, h - DETACHED_TOP - HEADER) });
+    background.account(id, true);
   }
-  state();
+  sendState();   // os painéis mudaram de lugar: a página precisa saber já
 }
 
 async function create() {
   ctx.config = loadConfig();
   ctx.config.accounts.forEach(a => { a.url = START_URL; });
   Menu.setApplicationMenu(null);
-  ctx.win = new BrowserWindow({ ...windowChrome(), width: 1480, height: 960, minWidth: 900, minHeight: 650, backgroundColor: BG, icon, title: 'CorollaHUB', webPreferences: { ...secured, preload } });
+  ctx.win = new BrowserWindow({ ...windowChrome(), width: 1480, height: 960, minWidth: 900, minHeight: 650, backgroundColor: BG, icon, title: '4Idle', webPreferences: { ...secured, preload } });
   ctx.win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   ctx.win.webContents.on('will-navigate', event => event.preventDefault());
   ctx.win.webContents.on('before-input-event', (event, input) => { if (keys.shortcut(input, null)) event.preventDefault(); });
@@ -77,6 +98,8 @@ async function create() {
   for (const a of ctx.config.accounts) ctx.win.contentView.addChildView(accounts.createView(a));
   ctx.win.on('resize', arrange);
   tray.install();
+  // Na bandeja, as páginas economizam; ao voltar, tudo volta ao normal e a página recebe o estado atual.
+  tray.setHooks({ beforeHide: background.enterTray, afterRestore: () => { background.leaveTray(); arrange(); } });
   ctx.win.on('minimize', () => tray.hide());
   ctx.win.on('session-end', () => { ctx.quitting = true; });
   // X e Alt+F4 ocultam na bandeja. O menu Sair executa a limpeza normal.
@@ -85,14 +108,14 @@ async function create() {
     ctx.quitting = true;
     // fechar as janelinhas antes da principal evita travar ao sair
     dex.close();
-    extWindow.close();
-    waWindow.close();
-    alertsWindow.close();
+    settings.close();
     wa.stop();
     try { save(); } catch {}
     for (const dw of ctx.detached.values()) if (alive(dw)) dw.close();
   });
   ctx.win.on('closed', () => {
+    clearTimeout(stateTimer);
+    stateTimer = null;
     for (const v of ctx.views.values()) if (!v.webContents.isDestroyed()) v.webContents.close();
     ctx.views.clear();
     app.quit();
@@ -104,10 +127,13 @@ async function create() {
   wa.autoStart();
   extensions.ensureExtDir();
   arrange();
-  for (const a of ctx.config.accounts) {
-    accounts.navigate(a.id, START_URL);
+  // Uma conta de cada vez, 2,5 s entre elas. Se a conta for removida (ou trocada) antes da vez dela, não abre.
+  ctx.config.accounts.forEach((a, k) => {
+    const view = ctx.views.get(a.id);
+    const open = () => { if (!ctx.quitting && ctx.views.get(a.id) === view) accounts.navigate(a.id, START_URL); };
+    if (k === 0) open(); else setTimeout(open, k * OPEN_GAP);
     if (a.detached) accounts.detach(a.id);
-  }
+  });
   if (ctx.config.pokedex?.open) dex.showPokedex();
 }
 

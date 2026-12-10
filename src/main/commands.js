@@ -66,12 +66,12 @@ function tutorial() {
   return '📖 Como instalar o HUB e ligar ao bot dos alertas\n\n' +
     '*Baixar e instalar*\n' +
     `1. Abra ${RELEASES}\n` +
-    '2. Em *Assets*, baixe o *CorollaHUB-Setup-….exe* (ou o *-portatil.exe*, que roda sem instalar).\n' +
+    '2. Em *Assets*, baixe o *4Idle-Setup-….exe* (ou o *-portatil.exe*, que roda sem instalar).\n' +
     '3. Abra o arquivo. Se o Windows mostrar "O Windows protegeu o computador", clique em *Mais informações* → *Executar assim mesmo*.\n' +
     '4. Siga o instalador (dá para escolher a pasta) e abra o HUB. Entre nas suas contas do jogo, uma em cada janela.\n\n' +
     '*Ligar ao bot* (é no número do BOT, não no seu WhatsApp)\n' +
     '⚠️ Não escaneie o QR code com o seu celular: isso liga o HUB ao SEU WhatsApp e os alertas saem em seu nome. Use o código abaixo.\n' +
-    '5. No HUB, clique no botão de teclado (canto superior direito) → *WhatsApp do bot…*\n' +
+    '5. No HUB, abra a engrenagem *Configurações* → *WhatsApp*\n' +
     `6. No campo do número, digite o número DO BOT: *${num}* (não o seu) e clique em *Gerar código*.\n` +
     '7. Aparece um código de 8 letras. Mande para o dono do bot na hora: ele digita no celular do bot (Aparelhos conectados → Conectar um aparelho → Conectar com número de telefone). O código vence em poucos minutos.\n' +
     '8. Quando conectar, a tela mostra "Conectado no número" com o número do bot. Escolha este grupo e clique em *Mandar teste*: a mensagem tem que sair como o bot.\n' +
@@ -107,7 +107,7 @@ const COMMANDS = {
 };
 
 wa.events.on('message', ({ text, at, from }) => {
-  if (alerts.config().comandos === false) return;
+  if (!wa.enabled() || alerts.config().comandos === false) return;   // bot desligado: não responde
   const m = text.trim().match(/^[/!]([a-zçãéí0-9]+)\b\s*(.*)$/i);
   if (!m) return;
   const name = m[1].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -116,6 +116,7 @@ wa.events.on('message', ({ text, at, from }) => {
   const key = name + ' ' + m[2].trim().toLowerCase();
   if (Date.now() - (last.get(key) || 0) < COOLDOWN) return;
   last.set(key, Date.now());
+  for (const [k, at] of last) if (Date.now() - at > COOLDOWN) last.delete(k);   // não acumula comandos antigos
   const reply = run(m[2], from);
   if (!reply) return;
   sendOnce(reply);

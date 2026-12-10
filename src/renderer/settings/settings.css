@@ -1,0 +1,55 @@
+/* Janela "Configurações": navegação à esquerda e conteúdo que rola à direita. Usa theme.css e window.css.
+   Em janela estreita (até 720 px) a navegação vira uma lista no alto, na horizontal, e continua com as setas. */
+.cfg-top{display:flex;align-items:center;height:44px;padding:0 150px 0 var(--space-4)}
+.cfg-top .win-title h1{font-size:20px}
+.cfg{flex:1 1 0;min-height:0;display:flex}
+
+/* Navegação */
+.cfg-nav{flex:none;width:196px;display:flex;flex-direction:column;gap:2px;padding:var(--space-3) var(--space-2);background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
+.cfg-item{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:1px solid transparent;border-radius:var(--r-ctl);background:transparent;color:var(--muted);font:500 13px var(--body);text-align:left;white-space:nowrap;cursor:pointer;transition:background var(--fast),color var(--fast)}
+.cfg-item .ic{color:var(--dim)}
+.cfg-item:hover{background:var(--raised);color:var(--text)}
+.cfg-item:hover .ic{color:var(--text)}
+.cfg-item.on{background:var(--accent-soft);border-color:var(--accent-edge);color:var(--accent-text)}
+.cfg-item.on .ic{color:var(--accent)}
+.cfg-item:focus-visible{outline-offset:-2px}
+
+/* Conteúdo */
+.cfg-body{flex:1 1 0;container-type:inline-size}
+.cfg-tab{max-width:860px}
+.cfg-tab:focus-visible{outline:2px solid var(--load);outline-offset:4px;border-radius:4px}
+.tab-head{padding:2px 0 var(--space-3);border-bottom:1px solid var(--line)}
+.tab-title{margin:0;font:700 24px/1.1 var(--display);letter-spacing:-.2px}
+.tab-sub{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+.tab-sub b{color:var(--text);font-weight:600}
+.tab-head .win-status{margin:10px 0 0}
+.cfg-tab>.tabs{margin:var(--space-4) 0 0}
+.pane>.latest{margin-top:var(--space-4)}
+
+/* Opções com explicação embaixo (aba Geral) */
+.opts.one{grid-template-columns:1fr;gap:6px}
+.opts.one label{align-items:flex-start;padding:4px 0}
+.opts.one label>input{margin-top:3px}
+.opts label>span{display:flex;flex-direction:column;gap:2px}
+.opts label>span b{font-weight:600;color:var(--text)}
+.opts label small{color:var(--muted);font-size:12px;line-height:1.45}
+.sec .row{margin-top:var(--space-3)}
+
+/* Link no meio do texto, que troca de aba */
+.linkbtn.inline{height:22px;padding:0 6px;vertical-align:baseline}
+
+/* Atalhos */
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line-hi);border-bottom-width:2px;border-radius:5px;background:var(--well);color:var(--text);font:600 12px/1.5 var(--display);text-align:center}
+.al-table.keys th,.al-table.keys td{text-align:left!important;font:13px/1.45 var(--body)!important;vertical-align:middle}
+.al-table.keys td:first-child{width:42%;white-space:nowrap;color:var(--muted)}
+#s-version{color:var(--muted);font-weight:500}
+
+@container (max-width:520px){.opts{grid-template-columns:1fr}.al-table.keys td:first-child{white-space:normal}}
+
+/* Janela estreita: navegação no alto, quebrando em mais de uma linha (todas as abas sempre à vista) */
+@media(max-width:720px){
+  .cfg{flex-direction:column}
+  .cfg-nav{width:auto;flex-direction:row;flex-wrap:wrap;gap:4px;padding:6px var(--space-3);border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .cfg-item{flex:none;height:32px;padding:0 10px;gap:7px}
+  .cfg-top{padding-left:18px}
+}

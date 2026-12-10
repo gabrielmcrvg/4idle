@@ -30,9 +30,10 @@ const paths = {
 
 const START_URL = 'https://pokeidle.io/app';
 const APP_ID = 'com.corollahub.app';
-const BG = '#10191B';
+const BG = '#141817';
 const FRAME = 2;   // espessura da moldura do painel em volta do jogo
-const MODES = ['grid', 'columns', 'rows'];
+// Só a disposição em colunas (grade e linhas foram retiradas; preferências antigas abrem em colunas).
+const MODES = ['columns'];
 // Páginas sem acesso ao Node, isoladas e em sandbox; o jogo continua rodando em segundo plano.
 const secured = { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, backgroundThrottling: false };
 
@@ -44,7 +45,7 @@ function onScreen(b) {
     b.x < r.x + r.width - 60 && b.x + b.width > r.x + 60 && b.y >= r.y - 10 && b.y < r.y + r.height - 60);
 }
 
-// Janela "dona" válida para as telinhas (Pokédex, ChatGPT): a principal ou uma conta destacada.
+// Janela "dona" válida para as telinhas (Pokédex): a principal ou uma conta destacada.
 const ownerWindow = w => (alive(w) && (w === ctx.win || [...ctx.detached.values()].includes(w)) ? w : ctx.win);
 
 // O retângulo está no mesmo monitor que a janela?

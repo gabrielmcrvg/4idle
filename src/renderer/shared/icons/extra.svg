@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- Ícones fora do catálogo gerado (sprite.svg), no mesmo traço: grade de 24 px, linha 1,7, cantos arredondados.
+     Quando a ferramenta de ícones voltar ao projeto, passar para o icons.json e apagar daqui. -->
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10.21 5.34L10.75 3.09L13.25 3.09L13.79 5.34A6.9 6.9 0 0 1 15.45 6.02L17.42 4.81L19.19 6.58L17.98 8.55A6.9 6.9 0 0 1 18.66 10.21L20.91 10.75L20.91 13.25L18.66 13.79A6.9 6.9 0 0 1 17.98 15.45L19.19 17.42L17.42 19.19L15.45 17.98A6.9 6.9 0 0 1 13.79 18.66L13.25 20.91L10.75 20.91L10.21 18.66A6.9 6.9 0 0 1 8.55 17.98L6.58 19.19L4.81 17.42L6.02 15.45A6.9 6.9 0 0 1 5.34 13.79L3.09 13.25L3.09 10.75L5.34 10.21A6.9 6.9 0 0 1 6.02 8.55L4.81 6.58L6.58 4.81L8.55 6.02A6.9 6.9 0 0 1 10.21 5.34Z" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ic-line, currentColor)"/><circle cx="12" cy="12" r="2.8" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ic-line, currentColor)"/></symbol>
+</svg>

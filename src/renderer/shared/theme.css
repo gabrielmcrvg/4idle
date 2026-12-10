@@ -1,28 +1,32 @@
-/* CorollaHUB: painel de instrumentos à noite. Âmbar = olhe aqui; vermelho = quebrou. */
+/* 4Idle: painel de instrumentos à noite. Âmbar = olhe aqui; vermelho = quebrou. */
 @font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:block;src:url(fonts/barlow-semi-condensed-500.woff2) format('woff2')}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:block;src:url(fonts/barlow-semi-condensed-600.woff2) format('woff2')}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:block;src:url(fonts/barlow-semi-condensed-700.woff2) format('woff2')}
-:root{--bg:#10191B;--panel:#172427;--raised:#1F3034;--well:#0C1416;--line:#2A3D41;--line-hi:#3A5257;--text:#E4EEEC;--muted:#93ABA8;--dim:#6A8582;--amber:#F4A63A;--amber-hi:#FFB650;--amber-ink:#1A1205;--amber-soft:#3A2C17;--amber-edge:#5A4321;--amber-text:#FFD9A3;--ok:#5ACB8A;--load:#78CFE3;--err:#EE6A5C;--err-soft:#3D2223;--err-text:#FFB9B0;--panel-2:var(--raised);--ink:var(--well);--red:var(--err);--red-hi:#F38275;--red-lo:#D9564A;--red-ink:#5E2A27;--cyan:var(--load);--yellow:var(--amber);--green:var(--ok);--display:'Barlow Semi Condensed','Bahnschrift','Segoe UI',sans-serif;--body:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;--radius:10px;--r-win:10px;--r-ctl:6px;--fast:.12s;color-scheme:dark}
+:root{--bg:#141817;--panel:#1D2622;--raised:#26332D;--well:#101513;--line:#394840;--line-hi:#596561;--text:#EDF7F2;--muted:#B9C9C1;--dim:#A3B6AC;--hover:#33463B;--frame-idle:#3E5146;--amber-dim:#C9A473;--amber-press:#4A3820;--accent:#35E081;--accent-hi:#74EDA8;--accent-ink:#092319;--accent-soft:#19372A;--accent-edge:#48775B;--accent-text:#ADF4C9;--accent-hover:#264A35;--ok-text:#CDEFDB;--ctl:30px;--ctl-sm:26px;--target-min:24px;--ic-action:14px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--amber:#F4A63A;--amber-hi:#FFB650;--amber-ink:#1A1205;--amber-soft:#3A2C17;--amber-edge:#5A4321;--amber-text:#FFD9A3;--ok:#35E081;--load:#78CFE3;--err:#EE6A5C;--err-soft:#3D2223;--err-text:#FFB9B0;--panel-2:var(--raised);--ink:var(--well);--red:var(--err);--red-hi:#F38275;--red-lo:#D9564A;--red-ink:#5E2A27;--cyan:var(--load);--yellow:var(--amber);--green:var(--ok);--display:'Barlow Semi Condensed','Bahnschrift','Segoe UI',sans-serif;--body:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;--radius:10px;--r-win:10px;--r-ctl:6px;--fast:.12s;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
 button,input,select{font:inherit}.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;border:1px solid transparent;border-radius:var(--r-ctl);color:var(--muted);font-family:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;background:transparent;box-shadow:none;transition:background var(--fast),color var(--fast),border-color var(--fast)}
-.btn:hover{background:var(--raised);color:var(--text)}.btn:active{background:#293D42;transform:none;box-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl);padding:0 10px;border:1px solid transparent;border-radius:var(--r-ctl);color:var(--muted);font-family:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap;background:transparent;box-shadow:none;transition:background var(--fast),color var(--fast),border-color var(--fast)}
+.btn:hover:not(:disabled){background:var(--raised);color:var(--text)}.btn:active:not(:disabled){background:var(--hover);transform:none;box-shadow:none}
 .btn:disabled{opacity:.3;cursor:default;background:transparent;transform:none}
-.btn.active{background:var(--amber-soft);border-color:var(--amber-edge);color:var(--amber-text);box-shadow:none}.btn.active:hover{background:#47351B}
-.btn.primary{background:var(--amber);border-color:transparent;color:var(--amber-ink);font-weight:600}.btn.primary:hover{background:var(--amber-hi);color:var(--amber-ink)}
-.btn.icon{width:30px;padding:0}
+.btn.active{background:var(--accent-soft);border-color:var(--accent-edge);color:var(--accent-text);box-shadow:none}.btn.active:hover:not(:disabled){background:var(--accent-hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:600}.btn.primary:hover:not(:disabled){background:var(--accent-hi);color:var(--accent-ink)}
+.btn.icon{width:var(--ctl);padding:0}
+/* Botão pequeno (linhas de lista, faixa de alerta): o mesmo em todas as telas. */
+.btn.mini{height:var(--ctl-sm);padding:0 var(--space-3);font-size:12px;font-weight:600;border-radius:5px;flex:none}
+/* Ícones dentro de botões de ação: um tamanho só em todas as telas. */
+.btn.mini .ic,.btn.tool .ic,.linkbtn .ic,.chip .ic,.tab .ic,.copy .ic{width:var(--ic-action);height:var(--ic-action)}
 .seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--well);border:0;box-shadow:none}.seg .btn{height:28px}
 .count{display:flex;align-items:center;gap:3px}
 .lcd{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 7px;border-radius:6px;background:transparent;border:0;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}.lcd b{color:var(--text);font:600 16px/1 var(--display)}
-#detached-list{display:flex;gap:4px}.chip{height:28px;padding:0 6px;gap:5px;font-weight:500}.chip .ic{width:14px;height:14px;color:var(--dim)}.chip:hover .ic{color:var(--text)}
+#detached-list{display:flex;gap:4px}.chip{height:28px;padding:0 6px;gap:5px;font-weight:500}.chip .ic{color:var(--dim)}.chip:hover:not(:disabled) .ic{color:var(--text)}
 #feedback{font-size:11px;color:var(--muted);max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#feedback.bad{color:var(--amber)}
 .emblem{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;border-radius:5px;background:var(--type);border:0;box-shadow:none}.emblem svg{width:13px;height:13px;fill:var(--glyph);shape-rendering:crispEdges}
 button,input,select,a,summary{-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--load);outline-offset:2px}
-input[type=checkbox],input[type=radio]{accent-color:var(--amber);cursor:pointer;flex-shrink:0}input:disabled,select:disabled{cursor:not-allowed;opacity:.5}
-::selection{background:#2E5A61;color:#fff}::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--line-hi);border:2px solid var(--bg);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:#4F6C72}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);cursor:pointer;flex-shrink:0}input:disabled,select:disabled{cursor:not-allowed;opacity:.5}
+::selection{background:#27583E;color:#fff}::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--line-hi);border:2px solid var(--bg);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:#71877B}
 /* Pisca: o único movimento automático do app (3 piscadas quando chega um alerta). */
 .lamp{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--dim));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--dim)) 22%,transparent)}
 @keyframes pisca{0%,100%{background:var(--c)}50%{background:color-mix(in srgb,var(--c) 22%,transparent)}}

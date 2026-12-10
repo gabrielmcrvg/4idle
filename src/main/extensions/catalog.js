@@ -15,7 +15,7 @@ function ensureExtDir() {
   try {
     fs.mkdirSync(dir, { recursive: true });
     const help = path.join(dir, 'COMO-USAR.txt');
-    if (!fs.existsSync(help)) fs.writeFileSync(help, 'Use o botão "Extensões" no topo do CorollaHUB para instalar e remover extensões.\r\n' +
+    if (!fs.existsSync(help)) fs.writeFileSync(help, 'Use Configurações → Extensões no 4Idle para instalar e remover extensões.\r\n' +
       'Também dá para colocar aqui, à mão, uma pasta por extensão (com manifest.json, ou a pasta copiada do navegador).\r\n');
   } catch {}
   return dir;

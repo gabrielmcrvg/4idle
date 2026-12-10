@@ -2,7 +2,7 @@
 """Gera os <symbol> SVG dos emblemas de tipo (pixel art 8x8 centralizado numa grade 10x10).
 
 Uso: python tools/build-type-emblems.py > emblemas.svg
-Depois cole os <symbol id="t-..."> no sprite de src/renderer/hub/index.html e src/renderer/pokedex/index.html.
+Depois cole os <symbol id="t-..."> em src/renderer/shared/icons/types.svg (usado pelo HUB e pela Pokédex).
 """
 import sys
 art = {

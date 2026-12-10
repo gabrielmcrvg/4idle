@@ -1,4 +1,4 @@
-/* Janela "WhatsApp do bot": usa shared/window.css; aqui ficam o estado, o pareamento e o grupo. */
+/* Aba "WhatsApp" das Configurações: o estado, o pareamento e o grupo. */
 
 /* Estado no topo: apagado desconectado, ciano esperando, verde conectado, vermelho com erro. */
 .wa-status .lamp{--c:var(--dim)}
@@ -7,12 +7,14 @@
 .wa-status.error .lamp{--c:var(--err)}
 .wa-status.online{color:var(--text)}
 
-.or{margin:18px 0 8px!important}
+.or{margin:var(--space-4) 0 var(--space-2)!important}
 .wa-wait{color:var(--text)!important}
+#code-form label{display:block;color:var(--text);font-weight:600}
+#code-form .row{margin-top:var(--space-1)}
 #code-form .field{max-width:380px}
 
 /* Pareamento: QR ou código, com os passos numerados ao lado. */
-.wa-pair{display:flex;align-items:center;gap:22px;margin:6px 0 16px;flex-wrap:wrap}
+.wa-pair{display:flex;align-items:center;gap:var(--space-5);margin:6px 0 16px;flex-wrap:wrap}
 .wa-pair img{width:220px;height:220px;border-radius:var(--r-win);background:#fff;padding:8px;image-rendering:pixelated}
 .wa-pair ol{flex:1;min-width:200px;margin:0;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.75}
 .wa-pair ol b{color:var(--text);font-weight:600}
@@ -20,11 +22,11 @@
 .wa-code{font:700 40px/1 var(--display);letter-spacing:6px;color:var(--text);font-variant-numeric:tabular-nums;background:var(--well);border:1px solid var(--line);border-radius:var(--r-win);padding:14px 20px;user-select:all}
 
 /* Conectado: o número em destaque. */
-.wa-online{display:flex;align-items:center;gap:12px;margin:8px 0 10px}
+.wa-online{display:flex;align-items:center;gap:var(--space-3);margin:8px 0 10px}
 .wa-online .lamp{--c:var(--ok);width:11px;height:11px}
 .wa-online small{display:block;color:var(--muted);font-size:12px}
 .wa-online b{font:600 22px/1.2 var(--display);font-variant-numeric:tabular-nums}
 
 #group{max-width:380px}
-.wa-feedback{margin:12px 0 0!important;font-size:12.5px!important}
-.wa-feedback.ok{color:#A9E5C2!important}.wa-feedback.bad{color:var(--amber-text)!important}
+.wa-feedback{margin:var(--space-3) 0 0!important;font-size:12.5px!important}
+.wa-feedback.ok{color:var(--ok-text)!important}.wa-feedback.bad{color:var(--amber-text)!important}

@@ -204,11 +204,17 @@ function nomeDe(id, especie) {
   return dexName(especie);
 }
 
+// O JSON da mensagem é lido uma vez só, mesmo que shiny e alerts usem a mesma mensagem.
+function json(frame) {
+  if (!('json' in frame)) { try { frame.json = JSON.parse(frame.data); } catch { frame.json = null; } }
+  return frame.json;
+}
+
 // Chamado para cada mensagem que o jogo recebe (ver health.js).
 function handle(a, frame) {
   if (frame.kind !== 'in' || frame.opcode !== 1 || typeof frame.data !== 'string' || !QUICK.test(frame.data)) return;
-  let j;
-  try { j = JSON.parse(frame.data); } catch { return; }
+  const j = json(frame);
+  if (!j) return;
   try {
     if (j.t === 'campo') onCampo(a, j);
     else if (j.t === 'batalha') onBatalha(a, j);
@@ -232,4 +238,4 @@ function setCounts(id, { vistos, capturados } = {}) {
   events.emit('change');
 }
 
-Object.assign(module.exports, { events, handle, summary, setCounts });
+Object.assign(module.exports, { events, handle, summary, setCounts, QUICK });

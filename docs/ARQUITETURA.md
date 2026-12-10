@@ -1,6 +1,6 @@
 # Arquitetura
 
-O CorollaHUB é um app [Electron](https://www.electronjs.org/) organizado no padrão de três camadas:
+O 4Idle é um app [Electron](https://www.electronjs.org/) organizado no padrão de três camadas:
 **processo principal** (Node.js, controla janelas e sessões), **preload** (a ponte segura) e **páginas**
 (HTML/CSS/JS sem acesso ao Node).
 
@@ -12,7 +12,7 @@ src/
 │   ├── config.js              preferences.json: carregar e salvar
 │   ├── main-window.js         Janela principal: cria, posiciona os painéis, envia o estado
 │   ├── accounts.js            Contas: sessão e página de cada uma, destacar, renomear, esquecer login
-│   ├── layout.js              Cálculo da grade/colunas/linhas (puro, testado)
+│   ├── layout.js              Cálculo das colunas (puro, testado; o app usa só colunas)
 │   ├── monitor.js             Saúde de uma conta: quedas, travamentos, recarga (puro, testado)
 │   ├── recorder.js            Grava as mensagens que o jogo recebe (opcional, para os alertas)
 │   ├── whatsapp.js            Bot de alertas: conexão (Baileys), grupo escolhido, fila de envio
@@ -22,26 +22,24 @@ src/
 │   ├── gameupdate.js          Versão nova do jogo (/saude) → recarrega as contas sozinho
 │   ├── health.js              Liga o monitor às contas: avisos, notificações, internet
 │   ├── shortcuts.js           Atalhos de teclado
-│   ├── menus.js               Menus nativos (ajuda e nome da conta)
+│   ├── menus.js               Menus nativos (botão de teclado e nome da conta)
 │   ├── ipc.js                 Comandos vindos das páginas (com verificação de remetente)
 │   ├── windows/
-│   │   ├── chat.js            Botão do ChatGPT (abre no navegador)
 │   │   ├── pokedex.js         Telinha da Pokédex
-│   │   ├── extensions.js      Gerenciador de extensões
-│   │   ├── whatsapp.js        Janela "WhatsApp do bot" (conectar e escolher o grupo)
-│   │   └── alerts.js          Janela "Alertas"
+│   │   ├── settings.js        Janela "Configurações" (uma só, com abas) + abas Geral, Avançado e Sobre
+│   │   ├── extensions.js      Aba Extensões (instalar, remover, erros)
+│   │   ├── whatsapp.js        Aba WhatsApp (ativar, conectar, grupo) e envio dos alertas ao grupo
+│   │   └── alerts.js          Aba Alertas (resumo, histórico e regras)
 │   └── extensions/
 │       ├── catalog.js         Extensões instaladas e carregamento em cada conta
 │       └── files.js           Manifesto, .crx/.zip e busca nos navegadores do PC
 ├── preload/preload.js         Expõe só window.quadra.command / onState / onUi
 ├── renderer/                  Páginas (uma pasta por janela)
 │   ├── shared/theme.css       Tema: cores, botões, indicadores, emblemas
-│   ├── shared/icons/          Ícones de linha: sprite.svg (usado pelas páginas) + fonte icons.json
+│   ├── shared/icons/          Ícones de linha: sprite.svg (gerado do icons.json), types.svg (emblemas), extra.svg (engrenagem)
 │   ├── hub/                   Janela principal
 │   ├── pokedex/               Pokédex (data.js = dados gerados do PokéAPI)
-│   ├── extensions/            Gerenciador de extensões
-│   ├── whatsapp/              Conectar o bot e escolher o grupo
-│   └── alerts/                O que avisar, estoque das contas, últimos alertas
+│   └── settings/              Configurações: navegação + um script e um estilo por aba (alerts, extensions, whatsapp)
 └── shared/types.js            Os 18 tipos (usado pelo main e pelas páginas)
 ```
 

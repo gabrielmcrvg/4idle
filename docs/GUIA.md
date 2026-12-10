@@ -2,11 +2,11 @@
 
 ## Bandeja do Windows e segundo plano
 
-- **Minimizar**, o **X** e **Alt+F4** na janela principal ocultam o CorollaHUB na bandeja, perto do relógio.
+- **Minimizar**, o **X** e **Alt+F4** na janela principal ocultam o 4Idle na bandeja, perto do relógio.
 - As páginas das contas, o monitoramento e o WhatsApp continuam abertos. Ocultar não recarrega nem desconecta as contas.
-- Contas destacadas e janelas auxiliares abertas também ficam ocultas. Clique no ícone da bandeja ou em **Abrir CorollaHUB** para restaurá-las.
+- Contas destacadas e janelas auxiliares abertas também ficam ocultas. Clique no ícone da bandeja ou em **Abrir 4Idle** para restaurá-las.
 - Se o ícone não aparecer, abra a seta **^** dos ícones ocultos do Windows. Abrir novamente o atalho do aplicativo também traz a janela de volta.
-- Para encerrar de verdade, clique com o botão direito no ícone e escolha **Sair do CorollaHUB**. Essa opção também está no menu de ajuda do app.
+- Para encerrar de verdade, clique com o botão direito no ícone e escolha **Sair do 4Idle**. Essa opção também está no menu do botão de teclado, no topo do app.
 - Enquanto o app estiver rodando, ele solicita ao Windows que evite a suspensão automática por inatividade; o monitor pode apagar normalmente.
 - Suspender/hibernar manualmente, desligar o computador ou perder a internet ainda interrompe o jogo. A bandeja não transforma a caçada em progresso offline.
 - Se a bandeja não puder ser criada, o app avisa e conserva o fechamento normal, para não ficar inacessível.
@@ -15,12 +15,14 @@
 
 - Use **−** e **+** no topo para escolher quantas contas ficam abertas (1 a 4).
 - **✕** fecha uma conta. O login dela continua salvo e volta quando a conta com o mesmo número for aberta de novo.
-- Cada conta tem voltar, recarregar, endereço (Enter), zoom e áudio. Só a Conta 1 começa com som.
-- **Disposição:** grade, colunas ou linhas. **⛶** amplia uma conta; **▦** restaura.
+- Cada conta tem voltar, recarregar, endereço (Enter), zoom e áudio. Só a Conta 1 começa com som. Com as contas
+  estreitas, o endereço vira um botão com globo e voltar, zoom e som ficam no botão **mais ações** (seta).
+- As contas ficam lado a lado, em **colunas**. **⛶** amplia uma conta; **▦** restaura.
 - **Trocar de lugar:** segure o nome da conta (⠿ Conta N) e solte sobre outra.
 - **Destacar:** **⧉** abre a conta numa janela própria (ou arraste o nome para fora da janela). Para devolver,
   feche essa janela, use **⇲** nela ou clique no botão da conta no topo. A página não recarrega.
-- **Nome e tipo:** duplo clique no nome para renomear; clique direito para escolher um dos 18 tipos.
+- **Nome e tipo:** duplo clique (ou F2) no nome para renomear; clique direito (ou Enter) abre o menu da conta,
+  com os 18 tipos, zoom, som e mover para a esquerda/direita.
 - **Esquecer login:** clique direito no nome → *Esquecer login desta conta…*. Apaga cookies, dados e cache só daquela
   conta e volta para a tela de entrar. As outras contas não mudam.
 
@@ -35,7 +37,7 @@ Se uma conta travar, não carregar ou perder a conexão com o jogo (sem reconect
 - a janela pisca na barra de tarefas e o Windows mostra uma notificação;
 - a conta é recarregada sozinha, com esperas de 10 s, 30 s, 1 min, 2 min e 5 min (depois pausa).
 
-Sem internet, as contas esperam a conexão voltar e recarregam na hora. O botão **Auto** liga e desliga a recarga
+Sem internet, as contas esperam a conexão voltar e recarregam na hora. O botão **Auto-recarga** (ou Configurações → Geral) liga e desliga a recarga
 automática. Se o jogo não conectar nem depois de recarregar, o aviso sugere entrar na conta de novo.
 
 ## Atalhos
@@ -47,7 +49,8 @@ automática. Se o jogo não conectar nem depois de recarregar, o aviso sugere en
 | Ctrl+M | Liga/desliga o som da conta ativa |
 | F5 / Ctrl+F5 | Recarrega a conta ativa / todas |
 | Ctrl+P | Abre/fecha a Pokédex |
-| Ctrl+G | Abre o ChatGPT no navegador |
+
+A lista também fica em **Configurações → Atalhos**.
 
 ## Pokédex
 
@@ -60,27 +63,31 @@ Botão **Pokédex** (ou Ctrl+P): uma telinha de consulta, sempre por cima das co
 - Busca por nome ou número (`/` ou Ctrl+F). O botão de copiar no card copia o nome.
 - Imagens (sprites ou arte oficial) vêm do PokéAPI pela internet e só carregam quando o card aparece.
 
+## Configurações
+
+A **engrenagem** no topo, à direita, abre a janela **Configurações**, com as abas **Geral** (recarga automática e
+atualização do jogo), **Alertas**, **Extensões**, **WhatsApp**, **Atalhos**, **Avançado** (pastas e gravação das
+mensagens do jogo) e **Sobre**. É uma janela só: clicar de novo traz a mesma janela, e os links entre as abas abrem
+a aba certa ali mesmo. Se uma extensão estiver com erro, a engrenagem fica âmbar e abre direto em Extensões.
+
 ## Extensões
 
-Botão **Extensões**: instale do Brave/Chrome/Edge/Vivaldi do PC (*Do navegador*), pelo link da Chrome Web Store
+**Configurações → Extensões**: instale do Brave/Chrome/Edge/Vivaldi do PC (*Do navegador*), pelo link da Chrome Web Store
 ou de uma pasta/arquivo `.crx`/`.zip`. Cada extensão vale para todas as contas, sem reiniciar o app — recarregue
 as contas para ela aparecer nas páginas. Antes de instalar, o app mostra em quais sites ela vai rodar.
-
-## ChatGPT
-
-Botão **ChatGPT** (ou Ctrl+G): abre o chatgpt.com no seu navegador padrão, onde o login (inclusive com Google)
-funciona normalmente.
 
 ## Atualização do jogo
 
 Quando o jogo lança uma versão nova, o HUB percebe (a mesma consulta que faz aparecer o botão "Atualizar agora")
 e recarrega as contas sozinho, uma de cada vez, com um aviso no Windows e no grupo do WhatsApp
-(opção em **Alertas**). Para desligar: menu do botão de
-teclado → **Atualizar o jogo sozinho** (aí o HUB só avisa).
+(opção em **Configurações → Alertas**). Para desligar: **Configurações → Geral → Atualizar o jogo sozinho**
+(aí o HUB só avisa).
 
 ## Alertas
 
-Botão **Alertas** no topo. Avisa no grupo do WhatsApp e/ou como notificação do Windows:
+**Configurações → Alertas**. A aba tem duas partes: **Resumo e histórico** (último alerta, estoque de cada conta,
+itens raros, shinies e últimos alertas) e **Regras de alerta** (o que avisar e onde). Avisa no grupo do WhatsApp
+e/ou como notificação do Windows:
 
 - **Shiny** apareceu, capturado ou fugiu, com os contadores de cada conta e o total;
 - **Estoque** baixo, por conta: Ultra Ball, potes (todos os tipos somados) e revives (somados). Avisa uma vez e
@@ -91,7 +98,7 @@ Botão **Alertas** no topo. Avisa no grupo do WhatsApp e/ou como notificação d
 
 No grupo, o bot também responde comandos com os números das contas deste HUB: **/estoque**, **/ultra**,
 **/potes**, **/revives**, **/shinies**, **/status** (se cada conta está on ou off), **/tutorial** (passo a passo para um amigo ligar o HUB dele ao bot)
-e **/ajuda** (dá para desligar em Alertas → Onde avisar).
+e **/ajuda** (dá para desligar em Configurações → Alertas → Regras de alerta → Onde avisar).
 
 O HUB só lê as mensagens que o jogo já recebe (nada é enviado ao jogo). Os contadores da Pokédex do servidor
 evitam contar o mesmo shiny duas vezes, mesmo depois de recarregar. Se o WhatsApp estiver desconectado, até 20
@@ -99,7 +106,7 @@ avisos esperam e saem quando ele voltar.
 
 ## WhatsApp do bot
 
-Menu do botão de teclado → **WhatsApp do bot…**. O HUB entra no número do bot como aparelho conectado
+**Configurações → WhatsApp**. Marque **Ativar bot do WhatsApp** (vem desligado). O HUB entra no número do bot como aparelho conectado
 (igual ao WhatsApp Web) e manda os alertas num grupo:
 
 1. Ative o número do bot no WhatsApp de um celular e crie um grupo com ele e quem vai receber os alertas.
@@ -123,7 +130,7 @@ A interface usa superfícies planas em grafite, acentos vermelhos e indicadores 
 
 ## Barra de título e ícones
 
-- O topo da janela mostra apenas **CorollaHUB**, com a fonte bold da marca.
-- A Pokébola identifica o aplicativo na bandeja, barra de tarefas, janela e instalador.
+- O topo do HUB mostra a marca **4Idle** e os indicadores das contas.
+- O símbolo de quatro blocos, com um bloco verde, identifica o aplicativo na bandeja, na barra de tarefas, nas janelas e no instalador.
 - A barra usa o grafite do aplicativo. Arraste pela região do nome para mover a janela; os controles nativos de minimizar, maximizar/restaurar e fechar ficam à direita.
-- Os botões e campos do aplicativo continuam clicáveis. Fechar a janela principal continua enviando o app à bandeja; **Sair do CorollaHUB** encerra de verdade.
+- Os botões e campos do aplicativo continuam clicáveis. Fechar a janela principal continua enviando o app à bandeja; **Sair do 4Idle** encerra de verdade.

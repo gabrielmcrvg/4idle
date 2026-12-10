@@ -1,29 +1,18 @@
-// Janela "Extensões": instalar (navegador, Chrome Web Store, pasta/arquivo), listar e remover.
-const windowChrome = require('../window-chrome');
+// Aba "Extensões" da janela Configurações: instalar (navegador, Chrome Web Store, pasta/arquivo), listar e remover.
+// A janela em si fica em windows/settings.js.
 const path = require('node:path');
 const fs = require('node:fs');
-const { app, BrowserWindow, dialog, net, shell } = require('electron');
-const { ctx, paths, BG, secured, alive } = require('../context');
-const icon = paths.icon, preload = paths.preload;
+const { app, dialog, net, shell } = require('electron');
+const { ctx } = require('../context');
 const EXT = require('../extensions/files');
 const accounts = require('../accounts');
 const extensions = require('../extensions/catalog');
 const ui = require('../main-window');
+const settings = require('./settings');
 
-// ---------- Gerenciador de extensões (janela "Extensões") ----------
-let extWin = null;
 let lastScan = new Map();   // resultado da última busca no navegador
 
-function openExtensions() {
-  if (alive(extWin)) { if (extWin.isMinimized()) extWin.restore(); extWin.focus(); return; }
-  extWin = new BrowserWindow({ ...windowChrome(), width: 820, height: 720, minWidth: 600, minHeight: 480, parent: ctx.win, backgroundColor: BG, icon,
-    title: 'CorollaHUB • Extensões', autoHideMenuBar: true, webPreferences: { ...secured, preload } });
-  extWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  extWin.webContents.on('will-navigate', event => event.preventDefault());
-  extWin.on('page-title-updated', event => event.preventDefault());
-  extWin.on('closed', () => { extWin = null; });
-  extWin.loadFile(paths.page('extensions'));
-}
+const openExtensions = () => settings.openSettings('extensoes');
 
 const publicExt = e => ({ folder: e.folder, id: e.id, name: e.name, version: e.version, description: e.description, sites: e.sites,
   icon: e.icon, source: e.source, error: extensions.extErrors.get(e.folder) || null, loaded: extensions.extLoadedFolders.has(e.folder) });
@@ -136,9 +125,5 @@ async function extCommand(cmd, value, owner) {
   if (cmd === 'reload-all') { accounts.reloadAll(); return {}; }
   return {};
 }
-const owns = wc => alive(extWin) && wc === extWin.webContents;
-function close() { if (alive(extWin)) extWin.close(); }
-
-
 // (exportado assim para funcionar mesmo com módulos que se usam mutuamente)
-Object.assign(module.exports, { openExtensions, publicExt, safeFolderName, tempDir, findManifestRoot, installFromDir, installFromArchive, installFromStore, removeExtension, extCommand, owns, close });
+Object.assign(module.exports, { openExtensions, publicExt, safeFolderName, tempDir, findManifestRoot, installFromDir, installFromArchive, installFromStore, removeExtension, extCommand });
