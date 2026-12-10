@@ -1,8 +1,11 @@
-
-
-
-const TOP = 68, GAP = 10, HEADER = 44, MAX = 4;
-const DETACHED_TOP = 72;   // barra compacta no topo das janelas destacadas
+// Cálculo das colunas das contas (puro, testado).
+// TOP = barra única de título do HUB. HEADER = cabeçalho da conta com a moldura (sem a faixa de resumo).
+// STRIP = faixa de resumo abaixo do cabeçalho. A altura real do cabeçalho (que cresce quando o endereço abre
+// ou quando a faixa quebra em duas linhas) é medida pela página e enviada ao processo principal (ver headHeight).
+const TOP = 40, GAP = 10, HEADER = 44, STRIP = 26, MAX = 4;
+const DETACHED_TOP = 40;   // barra única no topo das janelas destacadas
+const HEAD = HEADER + STRIP;   // cabeçalho completo antes da primeira medida da página
+const HEAD_MAX = 200;
 
 // Quantas colunas e linhas usar para `n` telas em cada modo.
 function grid(n, mode) {
@@ -31,4 +34,13 @@ function layout(width, height, mode, count = 4, focus = -1) {
     return { x: x1, y: y1, width: Math.max(1, x2 - x1), height: Math.max(HEADER + 1, y2 - y1) };
   });
 }
-module.exports = { layout, grid, TOP, GAP, HEADER, MAX, DETACHED_TOP };
+
+// Altura do cabeçalho de uma conta (medida pela página). Valor estranho ou ainda não medido: o padrão.
+// Nunca passa da metade do painel, para o jogo continuar visível.
+function headHeight(measured, panelHeight = Infinity) {
+  const h = Number.isFinite(measured) ? Math.round(measured) : HEAD;
+  const limit = Math.max(HEADER, Math.min(HEAD_MAX, Math.floor(panelHeight / 2)));
+  return Math.max(HEADER, Math.min(limit, h));
+}
+
+module.exports = { layout, grid, headHeight, TOP, GAP, HEADER, STRIP, HEAD, HEAD_MAX, MAX, DETACHED_TOP };

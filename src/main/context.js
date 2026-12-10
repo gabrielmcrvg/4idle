@@ -17,6 +17,7 @@ const ctx = {
   views: new Map(),     // id da conta -> WebContentsView com o jogo
   monitors: new Map(),  // id da conta -> AccountMonitor (saúde da conta)
   detached: new Map(),  // id da conta -> janela destacada
+  heads: new Map(),     // id da conta -> altura medida do cabeçalho (com a faixa de resumo e o endereço aberto)
 };
 
 const paths = {

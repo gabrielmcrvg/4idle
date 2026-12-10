@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"><title>4Idle • Painel</title><link rel="stylesheet" href="../shared/theme.css"><link rel="stylesheet" href="../shared/window.css"><link rel="stylesheet" href="painel.css"></head>
+<body class="win">
+<header class="win-top">
+  <div class="win-title"><img src="../shared/img/simbolo.svg" alt="" width="20" height="20" draggable="false"><h1>Painel</h1></div>
+  <p class="win-sub">Inventário de cada conta: os mesmos números da faixa abaixo de cada conta no HUB.</p>
+</header>
+<main class="win-body">
+  <p class="pn-wait" id="wait">Carregando as contas…</p>
+  <div class="pn-grid" id="contas"></div>
+  <div class="pn-foot">
+    <p>— = o jogo ainda não mandou esse número para esta conta. Shinies contam o que o 4Idle viu (dá para ajustar em Alertas).</p>
+    <button class="linkbtn" id="regras" title="Abre Configurações na aba Alertas"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#bell"/></svg><span>Regras de alerta e notificações</span></button>
+  </div>
+</main>
+<script src="../../shared/types.js"></script><script src="../shared/resumo.js"></script><script src="painel.js"></script></body></html>

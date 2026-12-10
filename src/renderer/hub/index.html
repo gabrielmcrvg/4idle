@@ -1,16 +1,19 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"><title>4Idle</title><link rel="stylesheet" href="../shared/theme.css"><link rel="stylesheet" href="hub.css"></head>
 <body>
-<header><div class="windowbar" aria-label="Barra de título">
-  <img class="wordmark" src="../shared/img/logo.svg" alt="4Idle" draggable="false">
+<header class="windowbar" aria-label="Barra de título">
+  <img class="wordmark" src="../shared/img/logo.svg" alt="4Idle" draggable="false"><img class="symbol" src="../shared/img/simbolo.svg" alt="4Idle" draggable="false">
   <div class="leds" id="leds" tabindex="0"><span class="led-state" id="led-state" role="group" aria-label="Contas"></span><span class="led-text" id="led-text"></span></div>
-  <span class="spacer"></span>
-  <nav class="appnav" aria-label="Pokédex e configurações"><button class="btn dex-btn" id="pokedex" title="Abrir a Pokédex (Ctrl+P)"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#dex"/></svg><span>Pokédex</span></button><button class="btn dex-btn" id="settings" aria-label="Configurações" title="Configurações: geral, alertas, extensões, WhatsApp, atalhos"><svg class="ic" aria-hidden="true"><use href="../shared/icons/extra.svg#gear"/></svg><span>Configurações</span></button></nav>
-</div><div class="top">
-  <div class="count" title="Quantas contas ficam abertas"><button class="btn icon" id="fewer" title="Fechar a última conta" aria-label="Fechar a última conta"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#minus"/></svg></button><span class="lcd"><b id="total">4</b> contas</span><button class="btn icon" id="more" title="Adicionar uma conta" aria-label="Adicionar uma conta"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#plus"/></svg></button></div>
+  <div class="count" role="group" aria-label="Quantidade de contas"><button class="btn icon" id="fewer" title="Fechar a última conta" aria-label="Fechar a última conta"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#minus"/></svg></button><span class="lcd" id="count-text" title="Quantas contas ficam abertas (1 a 4)"><b id="total">4</b><span class="unit">contas</span></span><button class="btn icon" id="more" title="Adicionar uma conta" aria-label="Adicionar uma conta"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#plus"/></svg></button></div>
   <span id="detached-list"></span>
   <span id="feedback" role="status"></span>
-  <span class="spacer"></span>
-  <button class="btn" id="auto-reload" title="Recarga automática: quando uma conta cair, travar ou desconectar, ela é recarregada sozinha"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#pulse"/></svg><span>Auto-recarga</span></button><button class="btn" id="reload-all" title="Recarregar todas as contas (Ctrl+F5)"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#reload"/></svg><span>Recarregar todas</span></button><button class="btn icon" id="help" title="Atalhos, bandeja, sair e sobre o app" aria-label="Atalhos, bandeja, sair e sobre o app"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#keys"/></svg></button>
-</div></header>
-<main id="panels"></main><script src="../../shared/types.js"></script><script src="hub.js"></script></body></html>
+  <span class="spacer" aria-hidden="true"></span>
+  <nav class="appnav" aria-label="Painel, Pokédex, recarregar e configurações">
+    <button class="btn icon" id="painel" title="Painel: inventário das contas" aria-label="Painel"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#backpack"/></svg></button>
+    <button class="btn icon" id="pokedex" title="Abrir a Pokédex (Ctrl+P)" aria-label="Pokédex"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#dex"/></svg></button>
+    <button class="btn icon" id="reload-all" title="Recarregar todas as contas (Ctrl+F5)" aria-label="Recarregar todas as contas"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#reload"/></svg></button>
+    <button class="btn icon" id="settings" title="Configurações: geral, alertas, extensões, WhatsApp, atalhos" aria-label="Configurações"><svg class="ic" aria-hidden="true"><use href="../shared/icons/extra.svg#gear"/></svg></button>
+    <button class="btn icon" id="help" title="Mais: atalhos, ocultar na bandeja, sair e sobre o app" aria-label="Mais opções do app" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#chev"/></svg></button>
+  </nav>
+</header>
+<main id="panels"></main><script src="../../shared/types.js"></script><script src="../shared/resumo.js"></script><script src="hub.js"></script></body></html>

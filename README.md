@@ -20,6 +20,7 @@ Windows 10 ou 11 (64 bits). **[Ver a versão mais recente](https://github.com/ga
 - **Avisos e recarga automática** quando uma conta trava, não carrega ou perde a conexão com o jogo.
 - **Extensões** do Chrome em todas as contas (do navegador do PC, da Chrome Web Store ou de arquivo).
 - **Pokédex** com filtro por até 2 tipos, regiões, tipo único, formas e lendários.
+- **Resumo por conta** (Ultra Balls, revives, potes, shinies e itens raros) abaixo de cada conta e na janela **Painel**.
 - **Configurações** numa janela só (engrenagem no topo): alertas, extensões, WhatsApp, atalhos e mais.
 
 Detalhes e atalhos: **[docs/GUIA.md](docs/GUIA.md)**.

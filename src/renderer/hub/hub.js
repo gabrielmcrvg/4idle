@@ -4,18 +4,9 @@ if (detachedId) document.body.classList.add('detached');
 // Tipos (cor + emblema em pixel art) vêm de types.js.
 const TYPES = QUADRA_TYPES;
 const typeOf = key => TYPES[key] || TYPES.fire;
-const ic = name => `<svg class="ic" aria-hidden="true"><use href="../shared/icons/sprite.svg#${name}"/></svg>`;
+const { ic, statusOf, METRICS } = window.Resumo;
 const emblem = type => `<span class="emblem" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="../shared/icons/types.svg#t-${type}"/></svg></span>`;
-// Estado de uma conta -> ícone + texto (online, carregando, sem conexão, fechada, travada).
-const OFFLINE = ['offline', 'disconnected', 'login'];
-function statusOf(a, online = true) {
-  const kind = a.alert?.kind;
-  if (online === false || OFFLINE.includes(kind)) return { key: 'offline', icon: 'wifi-off', text: a.alert?.message || 'Sem conexão' };
-  if (kind === 'crash') return { key: 'closed', icon: 'status-closed', text: a.alert.message };
-  if (kind) return { key: 'frozen', icon: 'status-frozen', text: a.alert.message };
-  if (a.loading) return { key: 'loading', icon: 'status-loading', text: 'Carregando…' };
-  return { key: 'online', icon: 'status-online', text: 'Online' };
-}
+// Estado de uma conta -> ícone + texto (online, carregando, sem conexão, fechada, travada): shared/resumo.js.
 const RANK = ['online', 'loading', 'frozen', 'offline', 'closed'];
 function setStatus(el, st) {
   if (el.dataset.status !== st.key) { el.dataset.status = st.key; el.innerHTML = ic(st.icon); }
@@ -65,29 +56,91 @@ function openMenu(id, el) {
   send('tag-menu', { id, x: Math.round(r.left), y: Math.round(r.bottom) });
 }
 
-// Campo de endereço: no cabeçalho estreito ele fica escondido e abre por cima do cabeçalho.
+// Campo de endereço: no cabeçalho estreito (ou com alerta) ele fica escondido atrás do botão do globo.
+// Ao abrir, o cabeçalho da própria conta cresce e o campo vai para uma linha inteira, abaixo dos botões.
+// Enter aplica, Esc fecha sem salvar; os dois devolvem o foco ao botão do globo.
 function openUrl(id) {
   const panel = panels.get(id);
   if (!panel) return;
   const input = panel.querySelector('.url');
-  if (panel.matches('.compact, .alert')) panel.classList.add('url-open');
+  if (panel.matches('.compact, .alert')) {
+    panel.classList.add('url-open');
+    panel.querySelector('.url-row').prepend(input);
+    panel.querySelector('.edit-url').setAttribute('aria-expanded', 'true');
+  }
   input.focus();
   input.select();
 }
+function closeUrl(panel, { restore = false, refocus = false } = {}) {
+  const input = panel.querySelector('.url');
+  if (restore) input.value = panel.dataset.url || '';
+  if (panel.classList.contains('url-open')) {
+    panel.classList.remove('url-open');
+    panel.querySelector('.edit-url').setAttribute('aria-expanded', 'false');
+    panel.querySelector('.edit-url').before(input);   // volta para o lugar no cabeçalho
+    if (refocus) panel.querySelector('.edit-url').focus();
+  } else if (refocus) panel.querySelector('.tag').focus();
+}
+
+// Faixa de resumo: um item por número, com ícone, número compacto e o texto completo para leitor de tela e dica.
+function makeStrip() {
+  const strip = document.createElement('div');
+  strip.className = 'strip';
+  strip.setAttribute('role', 'list');
+  strip.setAttribute('aria-label', 'Resumo da conta');
+  for (const m of METRICS) {
+    const item = document.createElement('span');
+    item.className = 'm unknown';
+    item.dataset.k = m.k;
+    item.setAttribute('role', 'listitem');
+    item.innerHTML = `${ic(m.icon)}<b aria-hidden="true">—</b><span class="sr"></span>`;
+    strip.append(item);
+  }
+  return strip;
+}
+function paintStrip(panel, inv) {
+  const items = panel.querySelectorAll('.strip .m');
+  METRICS.forEach((m, i) => {
+    const el = items[i], n = inv ? inv[m.k] : null, low = Boolean(inv?.baixo?.includes(m.k));
+    const key = `${n}:${low}`;
+    if (el.dataset.v === key) return;   // só mexe no que mudou
+    el.dataset.v = key;
+    const text = Resumo.describe(m, n) + (low ? ' (abaixo do limite do alerta)' : '');
+    el.querySelector('b').textContent = Resumo.short(n);
+    el.querySelector('.sr').textContent = text;
+    el.title = n == null ? `${m.label}: ainda sem leitura. O número aparece quando o jogo mandar o estoque desta conta.` : `${text}\n${m.hint}`;
+    el.classList.toggle('unknown', n == null);
+    el.classList.toggle('low', low);
+  });
+}
+
+// O cabeçalho mudou de altura (endereço aberto, faixa em duas linhas): o app reposiciona a página do jogo.
+const headObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    const panel = target.closest('.panel'), id = Number(panel?.dataset.id);
+    if (!panel || panel.hidden || !id) continue;
+    const height = Math.ceil(target.getBoundingClientRect().bottom - panel.getBoundingClientRect().top);
+    if (height < 30 || panel.dataset.head === String(height)) continue;
+    panel.dataset.head = height;
+    panel.style.setProperty('--head', height + 'px');
+    send('head', { id, height });
+  }
+});
 
 function makePanel(id) {
   const panel = document.createElement('section');
   panel.className = 'panel';
+  panel.dataset.id = id;
   const windowButtons = detachedId
     ? `<button class="btn tool" data-action="attach" aria-label="Voltar para a janela principal" title="Voltar para a janela principal">${ic('attach')}</button>`
     : `<button class="btn tool expand" data-action="focus" aria-label="Ampliar conta">${ic('expand')}</button>`;
-  panel.innerHTML = `<div class="bar">
+  panel.innerHTML = `<div class="head"><div class="bar">
     <strong class="tag handle" draggable="${!detachedId}" tabindex="0" role="button" aria-haspopup="menu">
       ${detachedId ? '' : `<span class="grip">${ic('grip')}</span>`}<span class="emblem-slot"></span><span class="state" role="img"></span><span class="name"></span>
     </strong>
     <button class="btn tool back" data-action="back" title="Voltar" aria-label="Voltar">${ic('back')}</button>
     <input class="url" aria-label="Endereço da conta" placeholder="Endereço…" spellcheck="false">
-    <button class="btn tool edit-url" data-action="edit-url" title="Editar o endereço da conta" aria-label="Editar o endereço da conta">${ic('globe')}</button>
+    <button class="btn tool edit-url" data-action="edit-url" title="Editar o endereço da conta" aria-label="Editar o endereço da conta" aria-expanded="false">${ic('globe')}</button>
     <span class="alert-pill"><span class="alert-text" role="alert"></span><span class="alert-time"></span>
       <button class="btn tool ghost" data-action="dismiss-alert" title="Dispensar aviso" aria-label="Dispensar aviso">${ic('close')}</button></span>
     <span class="zoombox"><button class="btn tool" data-action="zoom-out" title="Diminuir zoom" aria-label="Diminuir zoom">${ic('zoom-out')}</button><span class="zoom"></span><button class="btn tool" data-action="zoom-in" title="Aumentar zoom" aria-label="Aumentar zoom">${ic('zoom-in')}</button></span>
@@ -97,21 +150,26 @@ function makePanel(id) {
       ${windowButtons}
       <button class="btn tool more" data-action="more" title="Mais ações da conta" aria-label="Mais ações da conta" aria-haspopup="menu">${ic('chev')}</button>
     </div>
-  </div><div class="drop">${ic('swap')}<span>Soltar aqui para trocar</span></div>`;
+  </div><div class="url-row"><span class="url-hint">Enter aplica · Esc cancela</span></div></div><div class="drop">${ic('swap')}<span>Soltar aqui para trocar</span></div>`;
 
   panel.addEventListener('click', e => {
     const button = e.target.closest('[data-action]'), action = button?.dataset.action;
     if (!action) return;
-    if (action === 'edit-url') return openUrl(id);
+    if (action === 'edit-url') return panel.classList.contains('url-open') ? closeUrl(panel, { restore: true, refocus: true }) : openUrl(id);
     if (action === 'more') return openMenu(id, button);
     send(action.startsWith('zoom-') ? 'zoom' : action, { id, delta: action === 'zoom-in' ? 0.1 : -0.1 });
   });
   const url = panel.querySelector('.url');
+  // com o endereço aberto, clicar no globo fecha (sem tirar o foco do campo antes do clique)
+  panel.querySelector('.edit-url').addEventListener('mousedown', e => { if (panel.classList.contains('url-open')) e.preventDefault(); });
   url.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { send('navigate', { id, url: e.target.value }); if (panel.classList.contains('url-open')) url.blur(); }
-    if (e.key === 'Escape' && panel.classList.contains('url-open')) panel.querySelector('.tag').focus();
+    if (e.key === 'Enter') { e.preventDefault(); send('navigate', { id, url: url.value }); closeUrl(panel, { refocus: panel.classList.contains('url-open') }); }
+    if (e.key === 'Escape') { e.preventDefault(); closeUrl(panel, { restore: true, refocus: true }); }
   });
-  url.addEventListener('blur', () => panel.classList.remove('url-open'));
+  // Clicou fora (outra parte do HUB): o endereço aberto fecha sem salvar.
+  url.addEventListener('blur', () => { if (panel.classList.contains('url-open')) closeUrl(panel, { restore: true }); });
+  panel.querySelector('.head').append(makeStrip());
+  headObserver.observe(panel.querySelector('.head'));
 
   const tag = panel.querySelector('.tag');
   tag.addEventListener('contextmenu', e => { e.preventDefault(); send('tag-menu', { id }); });
@@ -162,8 +220,8 @@ function makePanel(id) {
   return panel;
 }
 
-// Clicou no jogo ou em outra janela: o endereço aberto por cima do cabeçalho fecha.
-addEventListener('blur', () => { for (const p of panels.values()) p.classList.remove('url-open'); });
+// Clicou no jogo ou em outra janela: o endereço aberto fecha sem salvar.
+addEventListener('blur', () => { for (const p of panels.values()) if (p.classList.contains('url-open')) closeUrl(p, { restore: true }); });
 
 // ---------- Renomear direto no painel ----------
 function startRename(id) {
@@ -210,7 +268,7 @@ document.querySelector('#pokedex').addEventListener('click', () => send('pokedex
 document.querySelector('#help').addEventListener('click', () => send('app-menu'));
 // Engrenagem: abre a janela Configurações (com extensão em erro, já na aba Extensões).
 document.querySelector('#settings').addEventListener('click', e => send('settings', e.currentTarget.classList.contains('warn') ? 'extensoes' : undefined));
-document.querySelector('#auto-reload').addEventListener('click', () => send('auto-reload'));
+document.querySelector('#painel').addEventListener('click', () => send('painel'));
 document.querySelector('#more').addEventListener('click', () => send('count', total + 1));
 document.querySelector('#fewer').addEventListener('click', () => send('count', total - 1));
 document.querySelector('#detached-list').addEventListener('click', e => {
@@ -271,9 +329,6 @@ function toolbar(state) {
     b.setAttribute('aria-pressed', Boolean(on));
     b.title = title;
   }
-  const auto = document.querySelector('#auto-reload');
-  auto.classList.toggle('active', Boolean(state.autoReload));
-  auto.setAttribute('aria-pressed', Boolean(state.autoReload));
   const loading = state.loadingAny ?? state.panels.some(a => a.loading);
   const error = state.alerts > 0 || state.online === false;
   document.body.classList.toggle('is-loading', loading);
@@ -308,6 +363,7 @@ window.quadra.onState(state => {
   if (!state.detachedWindow) {
     total = state.total;
     document.querySelector('#total').textContent = state.total;
+    document.querySelector('.count').setAttribute('aria-label', `Quantidade de contas: ${state.total} de no máximo ${state.max}`);
     document.querySelector('#fewer').disabled = state.total <= 1;
     document.querySelector('#more').disabled = state.total >= state.max;
     const list = document.querySelector('#detached-list');
@@ -331,7 +387,7 @@ window.quadra.onState(state => {
   }
 
   const ids = new Set(state.panels.map(a => a.id));
-  for (const [id, panel] of panels) if (!ids.has(id)) { retries.delete(panel); panel.remove(); panels.delete(id); }
+  for (const [id, panel] of panels) if (!ids.has(id)) { retries.delete(panel); headObserver.unobserve(panel.querySelector('.head')); panel.remove(); panels.delete(id); }
   for (const a of state.panels) {
     const panel = panels.get(a.id) || panels.set(a.id, makePanel(a.id)).get(a.id);
     const refs = controls.get(panel);
@@ -365,7 +421,9 @@ window.quadra.onState(state => {
     refs.tag.setAttribute('aria-label', a.label + ' — ' + refs.state.getAttribute('aria-label'));
 
     const input = refs.url;
+    panel.dataset.url = a.url;
     if (document.activeElement !== input && input.value !== a.url) input.value = a.url;
+    paintStrip(panel, a.inv);
     const zoom = Math.round(a.zoom * 100) + '%';
     if (refs.zoom.textContent !== zoom) refs.zoom.textContent = zoom;
     const mute = refs.mute;

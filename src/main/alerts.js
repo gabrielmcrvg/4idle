@@ -119,7 +119,7 @@ function onEstado(a, e) {
   const est = (load().estoque[a.id] ||= { balls: {}, items: {} });
   let touched = false;
   if (e.balls && typeof e.balls === 'object') {
-    est.balls = { ...e.balls }; touched = true;
+    est.balls = { ...e.balls }; est.ballsEm = Date.now(); touched = true;
     if (c.ultra.on && typeof e.balls[ULTRA] === 'number') checkLow(a, `${a.id}:ultra`, 'Ultra Balls', e.balls[ULTRA], Number(c.ultra.min) || 0);
   }
   if (e.items && typeof e.items === 'object' && !Array.isArray(e.items)) {
@@ -180,11 +180,13 @@ function summary() {
   const c = config(), d = load();
   const contas = ctx.config.accounts.map(a => {
     const est = d.estoque[a.id] || { balls: {}, items: {} };
-    const has = Object.keys(est.items || {}).length > 0;
-    return { id: a.id, nome: label(a), ultra: est.balls?.[ULTRA] ?? null, items: est.items || {}, em: est.em || null,
-      // Uma mochila vazia já recebida vale zero; antes da primeira leitura é desconhecida.
-      itemsKnown: Boolean(est.itemsEm) || Object.keys(est.items || {}).length > 0,
-      potes: has ? groupTotal(est.items, c.potes.ids) : null, revives: has && c.revives.ids.length ? groupTotal(est.items, c.revives.ids) : null };
+    // Uma mochila (ou lista de bolas) vazia já recebida vale zero; antes da primeira leitura é desconhecida.
+    const itemsKnown = Boolean(est.itemsEm) || Object.keys(est.items || {}).length > 0;
+    const ballsKnown = Boolean(est.ballsEm) || Object.keys(est.balls || {}).length > 0;
+    const ultra = est.balls?.[ULTRA];
+    return { id: a.id, nome: label(a), ultra: typeof ultra === 'number' ? ultra : ballsKnown ? 0 : null, items: est.items || {}, em: est.em || null,
+      itemsKnown,
+      potes: itemsKnown ? groupTotal(est.items, c.potes.ids) : null, revives: itemsKnown && c.revives.ids.length ? groupTotal(est.items, c.revives.ids) : null };
   });
   // números de item vistos em alguma conta, para escolher na lista
   const vistos = {};

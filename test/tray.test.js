@@ -110,7 +110,7 @@ function loadMain(s, { count = 1 } = {}) {
   };
   const created = [];
   const config = { accounts: Array.from({ length: count }, (_, k) => ({ id: k + 1 })), mode: 'columns', pokedex: {} };
-  Object.assign(s.ctx, { config, ready: false, views: new Map(), monitors: new Map(), detached: new Map(), focus: null });
+  Object.assign(s.ctx, { config, ready: false, views: new Map(), monitors: new Map(), detached: new Map(), heads: new Map(), focus: null });
   let stops = 0, auxiliaryCloses = 0;
   const navigated = [], sent = [], saving = [], timers = [];
   let now = 1_000_000;
@@ -130,7 +130,7 @@ function loadMain(s, { count = 1 } = {}) {
   }
   const accounts = { attached: () => config.accounts, pub: a => a,
     createView(a) { const v = makeView(); created.push(v); s.ctx.views.set(a.id, v); return v; }, navigate(id) { navigated.push(id); } };
-  const auxiliary = { close() { auxiliaryCloses++; }, shownIn: () => false };
+  const auxiliary = { close() { auxiliaryCloses++; }, shownIn: () => false, publish() {} };
   const rect = { x: 0, y: 0, width: 100, height: 100 };
   // com uma conta ampliada, as outras ficam sem lugar (null), como no layout.js de verdade
   const layout = (_w, _h, _mode, n, focus) => Array.from({ length: n }, (_, k) => (focus >= 0 && k !== focus ? null : rect));
@@ -142,7 +142,8 @@ function loadMain(s, { count = 1 } = {}) {
       if (name === 'electron') return { ...s.electron, BrowserWindow: MainWindow, Menu: { setApplicationMenu() {} } };
       if (name === './context') return { ...s.context, paths: { page: () => 'hub.html' }, secured: {}, FRAME: 2 };
       if (name === './config') return { save() {}, loadConfig: () => config };
-      if (name === './layout') return { layout, HEADER:44,MAX:4,DETACHED_TOP:40 };
+      if (name === './layout') return { layout, headHeight: () => 70, HEADER:44,MAX:4,DETACHED_TOP:40 };
+      if (name === './inventory') return { byAccount: () => new Map(), events: new EventEmitter() };
       if (name === './background') return { account(id, shown) { saving.push([id, shown]); }, enterTray() { saving.push('enter'); }, leaveTray() { saving.push('leave'); } };
       if (name === './accounts') return accounts;
       if (name.startsWith('./windows/')) return auxiliary;
@@ -214,7 +215,7 @@ test('X da janela principal só oculta; saída real fecha páginas e WhatsApp', 
   assert.equal(s.ctx.quitting, false); assert.equal(m.stops(), 0); assert.equal(m.auxiliaryCloses(), 0);
   assert.equal(m.view.closed, undefined);
   s.ctx.quitting = true; s.ctx.win.close();
-  assert.equal(m.stops(), 1); assert.equal(m.auxiliaryCloses(), 2, 'Pokédex e Configurações');
+  assert.equal(m.stops(), 1); assert.equal(m.auxiliaryCloses(), 3, 'Pokédex, Configurações e Painel');
   assert.equal(m.view.closed, true); assert.equal(s.ctx.views.size, 0);
 });
 

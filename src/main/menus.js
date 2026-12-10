@@ -53,6 +53,8 @@ function tagMenu(a, sender, at) {
     { label: 'Mover para a esquerda', enabled: !detached && pos > 0, click: () => moveAccount(a, -1) },
     { label: 'Mover para a direita', enabled: !detached && pos >= 0 && pos < attachedList.length - 1, click: () => moveAccount(a, 1) },
     { type: 'separator' },
+    { label: ctx.focus === a.id ? 'Restaurar (mostrar todas as contas)' : 'Ampliar esta conta', visible: !detached,
+      click: () => { ctx.focus = ctx.focus === a.id ? null : a.id; ui.arrange(); } },
     { label: 'Destacar em outra janela', visible: !detached, click: () => accounts.detach(a.id) },
     { label: 'Fechar esta conta', enabled: ctx.config.accounts.length > 1, sublabel: 'O login continua salvo', click: () => { accounts.removeAccount(a.id); ui.arrange(); } },
     { label: 'Renomear…', click: () => ui$({ rename: a.id }) },

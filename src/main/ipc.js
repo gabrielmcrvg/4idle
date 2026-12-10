@@ -10,6 +10,7 @@ const settings = require('./windows/settings');
 const extWindow = require('./windows/extensions');
 const waWindow = require('./windows/whatsapp');
 const alertsWindow = require('./windows/alerts');
+const painel = require('./windows/painel');
 const extensions = require('./extensions/catalog');
 const recorder = require('./recorder');
 const gameupdate = require('./gameupdate');
@@ -20,11 +21,11 @@ function isTrusted(event) {
   const sender = event.sender;
   if (event.senderFrame !== sender.mainFrame) return false;
   if (alive(ctx.win) && sender === ctx.win.webContents) return true;
-  if (settings.owns(sender) || dex.owns(sender)) return true;
+  if (settings.owns(sender) || dex.owns(sender) || painel.owns(sender)) return true;
   return [...ctx.detached.values()].some(dw => alive(dw) && dw.webContents === sender);
 }
 
-// Recarga automática: o mesmo liga/desliga no botão do HUB e na aba Geral.
+// Recarga automática: liga/desliga na aba Geral de Configurações (salvo nas preferências).
 function setAutoReload(on) {
   ctx.config.autoReload = on;
   for (const m of ctx.monitors.values()) m.setAuto(on);
@@ -56,12 +57,18 @@ ipcMain.handle('command', async (event, cmd, value) => {
   try {
     if (settings.owns(event.sender)) return await settingsCommand(cmd, value, BrowserWindow.fromWebContents(event.sender));
     if (dex.owns(event.sender)) { if (cmd === 'pokedex-hide') dex.hidePokedex(); return; }
+    // Janela Painel: só pede o estado e abre as regras de alerta em Configurações.
+    if (painel.owns(event.sender)) {
+      if (cmd === 'ready') painel.publish(ui.painelState(), true);
+      if (cmd === 'settings') settings.openSettings('alertas');
+      return;
+    }
     if (cmd === 'ready') { ui.arrange(); return; }
     if (cmd === 'reload-all') { accounts.reloadAll(); return; }
     if (cmd === 'pokedex') { dex.togglePokedex(BrowserWindow.fromWebContents(event.sender)); return; }
     if (cmd === 'app-menu') { menus.appMenu(event.sender); return; }
     if (cmd === 'settings') { settings.openSettings(typeof value === 'string' ? value : undefined); return; }
-    if (cmd === 'auto-reload') { setAutoReload(!ctx.config.autoReload); return; }
+    if (cmd === 'painel') { painel.openPanel(); return; }
     if (cmd === 'drag-start' || cmd === 'drag-end') { ctx.dragging = cmd === 'drag-start'; ui.arrange(); return; }
     if (cmd === 'count') {
       const n = Number(value);
@@ -72,6 +79,7 @@ ipcMain.handle('command', async (event, cmd, value) => {
     }
     const id = value?.id, a = accounts.acc(id);
     if (!a) return;
+    if (cmd === 'head') { ui.setHead(id, value.height); return; }
     const wc = ctx.views.get(id).webContents;
     if (cmd === 'move') {
       const list = ctx.config.accounts, from = list.indexOf(a), to = list.findIndex(b => b.id === value.to);

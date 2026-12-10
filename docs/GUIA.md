@@ -6,17 +6,25 @@
 - As páginas das contas, o monitoramento e o WhatsApp continuam abertos. Ocultar não recarrega nem desconecta as contas.
 - Contas destacadas e janelas auxiliares abertas também ficam ocultas. Clique no ícone da bandeja ou em **Abrir 4Idle** para restaurá-las.
 - Se o ícone não aparecer, abra a seta **^** dos ícones ocultos do Windows. Abrir novamente o atalho do aplicativo também traz a janela de volta.
-- Para encerrar de verdade, clique com o botão direito no ícone e escolha **Sair do 4Idle**. Essa opção também está no menu do botão de teclado, no topo do app.
+- Para encerrar de verdade, clique com o botão direito no ícone e escolha **Sair do 4Idle**. Essa opção também está no menu **mais** (seta, à direita da engrenagem), no topo do app.
 - Enquanto o app estiver rodando, ele solicita ao Windows que evite a suspensão automática por inatividade; o monitor pode apagar normalmente.
 - Suspender/hibernar manualmente, desligar o computador ou perder a internet ainda interrompe o jogo. A bandeja não transforma a caçada em progresso offline.
 - Se a bandeja não puder ser criada, o app avisa e conserva o fechamento normal, para não ficar inacessível.
 
 ## Contas
 
-- Use **−** e **+** no topo para escolher quantas contas ficam abertas (1 a 4).
+- O topo é uma barra só: à esquerda, a logo, as luzes das contas online e **−** / total / **+** (1 a 4 contas);
+  à direita, os ícones **Painel**, **Pokédex**, **Recarregar todas** e **Configurações**, e a seta **mais** (atalhos,
+  bandeja, sair e sobre). O espaço vazio do meio arrasta a janela.
 - **✕** fecha uma conta. O login dela continua salvo e volta quando a conta com o mesmo número for aberta de novo.
 - Cada conta tem voltar, recarregar, endereço (Enter), zoom e áudio. Só a Conta 1 começa com som. Com as contas
-  estreitas, o endereço vira um botão com globo e voltar, zoom e som ficam no botão **mais ações** (seta).
+  estreitas, o endereço vira um botão com globo e voltar, zoom e som ficam no botão **mais ações** (seta). O globo abre
+  o endereço numa linha própria, dentro do cabeçalho da conta: **Enter** aplica, **Esc** fecha sem salvar.
+- **Faixa de resumo:** abaixo do cabeçalho de cada conta aparecem as Ultra Balls, revives, potes, shinies vistos e
+  capturados e os itens raros no estoque. **—** quer dizer que o jogo ainda não mandou esse número. Em âmbar, abaixo
+  do limite escolhido em Configurações → Alertas.
+- **Painel:** o ícone de mochila no topo abre a janela **Painel**, com o mesmo resumo de todas as contas lado a lado e
+  os itens raros um por um. É uma janela só: clicar de novo traz a mesma janela para a frente.
 - As contas ficam lado a lado, em **colunas**. **⛶** amplia uma conta; **▦** restaura.
 - **Trocar de lugar:** segure o nome da conta (⠿ Conta N) e solte sobre outra.
 - **Destacar:** **⧉** abre a conta numa janela própria (ou arraste o nome para fora da janela). Para devolver,
@@ -37,8 +45,8 @@ Se uma conta travar, não carregar ou perder a conexão com o jogo (sem reconect
 - a janela pisca na barra de tarefas e o Windows mostra uma notificação;
 - a conta é recarregada sozinha, com esperas de 10 s, 30 s, 1 min, 2 min e 5 min (depois pausa).
 
-Sem internet, as contas esperam a conexão voltar e recarregam na hora. O botão **Auto-recarga** (ou Configurações → Geral) liga e desliga a recarga
-automática. Se o jogo não conectar nem depois de recarregar, o aviso sugere entrar na conta de novo.
+Sem internet, as contas esperam a conexão voltar e recarregam na hora. Configurações → Geral liga e desliga a recarga
+automática (a escolha fica salva). Se o jogo não conectar nem depois de recarregar, o aviso sugere entrar na conta de novo.
 
 ## Atalhos
 

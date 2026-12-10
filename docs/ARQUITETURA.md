@@ -22,10 +22,12 @@ src/
 │   ├── gameupdate.js          Versão nova do jogo (/saude) → recarrega as contas sozinho
 │   ├── health.js              Liga o monitor às contas: avisos, notificações, internet
 │   ├── shortcuts.js           Atalhos de teclado
-│   ├── menus.js               Menus nativos (botão de teclado e nome da conta)
+│   ├── menus.js               Menus nativos (menu "mais" do topo e nome da conta)
+│   ├── inventory.js           Números de cada conta (estoque, shinies, itens raros) para a faixa e o Painel
 │   ├── ipc.js                 Comandos vindos das páginas (com verificação de remetente)
 │   ├── windows/
 │   │   ├── pokedex.js         Telinha da Pokédex
+│   │   ├── painel.js          Janela "Painel" (inventário das contas; uma só)
 │   │   ├── settings.js        Janela "Configurações" (uma só, com abas) + abas Geral, Avançado e Sobre
 │   │   ├── extensions.js      Aba Extensões (instalar, remover, erros)
 │   │   ├── whatsapp.js        Aba WhatsApp (ativar, conectar, grupo) e envio dos alertas ao grupo
@@ -36,8 +38,10 @@ src/
 ├── preload/preload.js         Expõe só window.quadra.command / onState / onUi
 ├── renderer/                  Páginas (uma pasta por janela)
 │   ├── shared/theme.css       Tema: cores, botões, indicadores, emblemas
+│   ├── shared/resumo.js       Rótulos, ícones e formato dos números do resumo (faixa do HUB e Painel)
 │   ├── shared/icons/          Ícones de linha: sprite.svg (gerado do icons.json), types.svg (emblemas), extra.svg (engrenagem)
 │   ├── hub/                   Janela principal
+│   ├── painel/                Painel (inventário das contas)
 │   ├── pokedex/               Pokédex (data.js = dados gerados do PokéAPI)
 │   └── settings/              Configurações: navegação + um script e um estilo por aba (alerts, extensions, whatsapp)
 └── shared/types.js            Os 18 tipos (usado pelo main e pelas páginas)

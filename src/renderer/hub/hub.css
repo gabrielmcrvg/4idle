@@ -1,15 +1,19 @@
-/* HUB: topo e cabeçalho das contas. As alturas (topo 68, destacada 72, cabeçalho 44 com a moldura)
-   continuam alinhadas com main/layout.js e as páginas das contas. */
+/* HUB: barra única de título e cabeçalho das contas. As alturas (barra 40, cabeçalho 44 com a moldura, faixa de
+   resumo 26) continuam alinhadas com main/layout.js; a altura real do cabeçalho é medida e enviada ao app. */
 
-/* ---------- Topo: barra de título (32) + ferramentas (36) ---------- */
-header{position:relative;height:68px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-.windowbar{height:32px;display:flex;align-items:center;gap:12px;padding-right:150px;-webkit-app-region:drag;app-region:drag;user-select:none}
-.windowbar button,.windowbar input,.windowbar a{-webkit-app-region:no-drag;app-region:no-drag}
-/* Direita da barra de título: Pokédex e Configurações; os 150 px do canto ficam para os botões do Windows. */
-.appnav{display:flex;align-items:center;gap:2px}.windowbar .btn{height:var(--ctl-sm)}
-.wordmark{display:block;width:90px;height:24px;object-fit:contain;object-position:left center;pointer-events:none;-webkit-user-drag:none}
-.top{display:flex;align-items:center;gap:4px;height:36px;padding-bottom:4px;-webkit-app-region:no-drag;app-region:no-drag}
-.spacer{flex:1;min-width:0}
+/* ---------- Barra única: logo, luzes e contador à esquerda; ícones à direita; o meio arrasta a janela ---------- */
+.windowbar{position:relative;height:40px;display:flex;align-items:center;gap:10px;padding:0 150px 0 12px;background:var(--panel);border-bottom:1px solid var(--line);-webkit-app-region:drag;app-region:drag;user-select:none}
+.windowbar button,.windowbar input,.windowbar a,.windowbar .lamp{-webkit-app-region:no-drag;app-region:no-drag}
+/* Direita: Painel, Pokédex, Recarregar todas, Configurações e o menu "mais"; os 150 px do canto ficam para os botões do Windows. */
+.appnav{display:flex;align-items:center;gap:2px;flex:none}
+.appnav .btn .ic{color:var(--muted)}.appnav .btn:hover:not(:disabled) .ic,.appnav .btn.active .ic{color:inherit}
+#help .ic{transform:rotate(180deg)}
+.wordmark{display:block;flex:none;width:90px;height:24px;object-fit:contain;object-position:left center;pointer-events:none;-webkit-user-drag:none}
+.symbol{display:none;flex:none;width:20px;height:20px;pointer-events:none;-webkit-user-drag:none}
+/* Espaço livre para arrastar a janela: nunca some. */
+.spacer{flex:1 1 auto;min-width:48px;align-self:stretch}
+.count,#detached-list,#feedback,.leds{flex:none}
+#detached-list{min-width:0;overflow:hidden;flex:0 1 auto}
 .vr{width:1px;height:18px;flex:none;background:var(--line);margin:0 6px}
 
 /* Luzes das contas: uma por conta + resumo em texto (a cor nunca é o único sinal). */
@@ -27,15 +31,16 @@ header{position:relative;height:68px;padding:0 12px;background:var(--panel);bord
 /* Extensão com erro: a engrenagem avisa (o texto do topo some em janelas estreitas) e abre na aba Extensões. */
 #settings.warn .ic{color:var(--amber)}#settings.warn{border-color:var(--amber-edge)}
 
-.lcd{padding:0 4px;gap:5px;align-items:baseline;line-height:30px}
+.count{gap:2px;padding-left:10px;border-left:1px solid var(--line)}
+.lcd{padding:0 4px;gap:5px;align-items:baseline;line-height:30px;min-width:22px;justify-content:center}
 #feedback{margin-left:6px;color:var(--dim)}#feedback.bad{color:var(--amber)}
-.dex-btn .ic{color:var(--muted)}.dex-btn:hover:not(:disabled) .ic,.dex-btn.active .ic{color:inherit}
 #detached-list{display:flex;gap:4px}
 .chip{height:28px;padding:0 7px 0 5px;gap:6px;font-weight:500}.chip .ic{color:var(--dim)}.chip:hover:not(:disabled) .ic{color:var(--text)}
 
 /* ---------- Contas ---------- */
 .panel{position:absolute;--frame:var(--frame-idle);border:2px solid var(--frame);border-radius:var(--r-win);background:var(--panel);overflow:hidden;transition:border-color var(--fast)}
 .panel.active{--frame:var(--accent-edge)}
+.head{position:relative;background:var(--raised)}
 .bar{position:relative;height:42px;display:flex;align-items:center;gap:var(--space-1);padding:0 var(--space-2);background:var(--raised)}
 /* Fio no alto do cabeçalho só quando algo acontece: carregando (ciano) ou alerta (âmbar). */
 .bar::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:transparent}
@@ -68,13 +73,32 @@ header{position:relative;height:68px;padding:0 12px;background:var(--panel);bord
 .panel.compact .url,.panel.compact .back,.panel.compact .zoombox,.panel.compact .mute{display:none}
 .panel.compact .tag{flex:1;max-width:none}
 .panel.compact .edit-url{display:inline-flex}
-.panel.url-open .url{display:block;position:absolute;inset-inline:var(--space-2);top:8px;z-index:2;width:auto;border-color:var(--load)}
+/* Endereço aberto pelo botão do globo: o cabeçalho da própria conta cresce e o campo ocupa uma linha inteira.
+   A página do jogo desce junto (a altura do cabeçalho é medida e enviada ao app). */
+.url-row{display:none;align-items:center;gap:var(--space-1);padding:0 var(--space-2) 6px}
+.panel.url-open .url-row{display:flex}
+.panel.url-open .url-row .url{display:block;flex:1;width:auto;height:var(--ctl);border-color:var(--load);color:var(--text)}
+.url-row .url-hint{flex:none;font-size:11px;color:var(--dim);white-space:nowrap}
+.panel.tiny .url-hint{display:none}
 .panel.compact .alert-pill{flex:0 0 auto;padding-left:var(--space-1)}
 .panel.compact .alert-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.panel.tiny .grip,.panel.tiny .alert-time,.panel.tiny.alert .edit-url{display:none}
+/* Colunas muito estreitas (4 contas em janela pequena): o emblema e o Ampliar saem para o nome caber;
+   Ampliar continua no menu da conta e no Ctrl+número. */
+.panel.tiny .grip,.panel.tiny .alert-time,.panel.tiny.alert .edit-url,.panel.tiny .emblem-slot,.panel.tiny .expand{display:none}
+.panel.tiny .account-actions{padding-left:0;border-left:0}
+
+/* ---------- Faixa de resumo da conta: estoque, shinies e itens raros ---------- */
+/* Quebra em duas linhas quando a coluna é estreita (o jogo desce junto); números nunca são cortados. */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:26px;padding:3px var(--space-2) 4px;border-top:1px solid var(--line);background:var(--panel);font:500 12.5px/1 var(--display);color:var(--text);font-variant-numeric:tabular-nums}
+.strip .m{display:inline-flex;align-items:center;gap:4px;height:18px;white-space:nowrap;cursor:default}
+.strip .m .ic{width:13px;height:13px;color:var(--muted)}
+.strip .m[data-k=shinyVistos] .ic,.strip .m[data-k=shinyCapturados] .ic{color:var(--accent-text)}
+.strip .m.unknown b{color:var(--dim);font-weight:500}
+.strip .m.low b{color:var(--amber-text)}.strip .m.low .ic{color:var(--amber)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Arrastar para trocar */
-.drop{display:none;position:absolute;inset:52px 8px 8px;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:13px;font-weight:500;border:1px dashed var(--line-hi);border-radius:var(--r-ctl)}
+.drop{display:none;position:absolute;inset:calc(var(--head,70px) + 8px) 8px 8px;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:13px;font-weight:500;border:1px dashed var(--line-hi);border-radius:var(--r-ctl)}
 .drop .ic{width:26px;height:26px}body.dragging .drop{display:flex}.panel.dragged{opacity:.5}.panel.dragged .drop{visibility:hidden}
 .panel.over{--frame:var(--type)}.panel.over .drop{border-color:var(--type);color:var(--type);background:color-mix(in srgb,var(--type) 6%,var(--panel))}
 
@@ -88,16 +112,15 @@ header{position:relative;height:68px;padding:0 12px;background:var(--panel);bord
 
 .rename{width:120px;min-width:0;height:var(--ctl-sm);padding:0 7px;border-radius:5px;background:var(--well);color:var(--text);border:1px solid var(--load);font-family:inherit;font-size:12.5px;outline:none;user-select:text}
 
-/* ---------- Janela destacada: barra de título (32) + ferramentas (40) ---------- */
-body.detached header{height:72px;padding:0 8px 0 10px}
-body.detached .top{height:40px;gap:4px}
-body.detached .wordmark{width:78px;height:21px}
+/* ---------- Janela destacada: a mesma barra única, sem o contador de contas ---------- */
+body.detached .windowbar{padding-left:10px}
 body.detached .count,body.detached #detached-list,body.detached #feedback{display:none}
-body.detached header .btn{height:28px;padding:0 9px;font-size:12px;gap:6px}body.detached header .btn .ic{width:var(--ic-action);height:var(--ic-action)}body.detached header .btn.icon{width:28px;padding:0}
 body.detached .panel{border:0;border-radius:0}body.detached .bar{height:44px}
 
 /* ---------- Janelas estreitas ---------- */
 @media(max-width:1300px){#feedback{display:none}}
-@media(max-width:1000px){#reload-all span,#auto-reload span{display:none}#auto-reload,#reload-all{width:30px;padding:0}}
-@media(min-width:621px){body.detached header #settings,body.detached header #pokedex,body.detached header #auto-reload,body.detached header #reload-all{width:auto;padding:0 9px}body.detached #reload-all span,body.detached #auto-reload span,body.detached .dex-btn span{display:inline}}
-@media(max-width:620px){body.detached header .btn span,body.detached .led-text{display:none}body.detached header #settings,body.detached header #pokedex,body.detached header #auto-reload,body.detached header #reload-all{width:28px;padding:0}}
+/* Abaixo de 1150 px: o resumo em texto das luzes e a palavra "contas" saem (continuam na dica e no leitor de tela). */
+@media(max-width:1150px){.led-text,.count .unit{display:none}.chip span:not(.emblem){display:none}}
+/* Janela destacada estreita: o símbolo no lugar da logo, para sobrar espaço de arrastar. */
+@media(max-width:620px){body.detached .wordmark{display:none}body.detached .symbol{display:block}body.detached .led-text{display:none}body.detached .leds{padding-left:8px}
+  body.detached .windowbar{gap:6px}body.detached .spacer{min-width:32px}body.detached .appnav .btn.icon{width:28px}}

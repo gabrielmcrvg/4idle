@@ -141,6 +141,7 @@ function removeAccount(id) {
   ctx.views.delete(id);
   ctx.monitors.get(id)?.dispose();
   ctx.monitors.delete(id);
+  ctx.heads.delete(id);
   ctx.config.accounts = ctx.config.accounts.filter(a => a.id !== id);
   if (ctx.focus === id) ctx.focus = null;
   if (ctx.active === id) ctx.active = null;
@@ -161,7 +162,7 @@ function detach(id, at) {
     if (!onScreen(bounds)) bounds = null;
   }
   const dw = new BrowserWindow({
-    ...windowChrome(),
+    ...windowChrome(undefined, windowChrome.HUB_BAR),
     ...(bounds || { width: 960, height: 720 }), minWidth: 420, minHeight: 300, backgroundColor: BG, icon,
     title: `4Idle • ${label(a)}`, autoHideMenuBar: true, webPreferences: { ...secured, preload },
   });
