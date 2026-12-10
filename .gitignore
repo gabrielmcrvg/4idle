@@ -10,3 +10,8 @@ extensions/*
 diagnostico.txt
 *.log
 .icon-work/
+
+# Instruções e notas locais
+/AGENTS.md
+/CLAUDE.md
+/PROGRESSO.md
